@@ -1,0 +1,26 @@
+name: discover_islam
+description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Calm nature sounds only (generated assets, no music). See SPEC.md.
+  audioplayers: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/content/
+    - assets/audio/

@@ -1,0 +1,10 @@
+{
+  "glossary": [],
+  "journeys": [],
+  "learnMore": null,
+  "locale": "ru",
+  "note": "TODO: translate assets/content/ar.json into Russian, then have the translation reviewed before adding 'ru' to ContentLoader.availableLocales and MaterialApp.supportedLocales. Do not ship machine-translated religious content without review.",
+  "questions": [],
+  "status": "todo",
+  "ui": {}
+}

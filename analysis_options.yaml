@@ -1,0 +1,5 @@
+# No external lint package is used in v1 (SDK-only dependencies).
+# The analyzer still reports compile errors and unused imports.
+analyzer:
+  exclude:
+    - build/**

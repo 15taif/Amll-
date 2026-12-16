@@ -1,0 +1,56 @@
+# اكتشف الإسلام | Discover Islam
+
+> **تنبيه مهم قبل أي نشر عام:** المحتوى الحالي مسودة أولى. يجب أن يراجعه ماركو و/أو مختص شرعي موثوق، وأن تُعتمد الترجمات قبل إضافتها. لا تنشر التطبيق للعامة قبل هذه المراجعة.
+>
+> **Important:** The current content is a first draft. It must be reviewed by Marco and/or a trusted specialist, and translations must be approved before they are added. Do not publish publicly before that review.
+
+تطبيق Flutter تعريفي بالإسلام موجّه لغير المسلمين: أسلوب هادئ يحترم عقل القارئ، لا جدال ولا ضغط، لا موسيقى إطلاقاً، لا صور للأنبياء، وكل معلومة دينية بمصدرها من القرآن الكريم (السورة ورقم الآية). المحتوى مُعدّ ومراجَع مسبقاً داخل ملفات JSON، ولا توجد إجابات ذكاء اصطناعي داخل التطبيق. يعمل دون اتصال، وبدون حسابات وبدون سيرفر.
+
+وليس التطبيق نصوصاً فقط: الرحلات عبارة عن **مشاهد متحركة قصيرة** (أنماط هندسية إسلامية مرسومة بالكود، انتقالات ناعمة، ظهور متتابع للنص) مع **تفاعلات** داخل المشاهد: اكشف البطاقة، سؤال اختيار من متعدد، وعدّاد تأملي. وتوجد **أصوات طبيعة هادئة اختيارية** (مطر خفيف ونقرة ناعمة، مولّدة محلياً، بلا موسيقى) وهي **موقوفة افتراضياً** وتُفعَّل بزر واضح داخل الدرس.
+
+## الحالة
+
+- اللغة: العربية أولاً (RTL). ملفا `en.json` و`ru.json` هيكل TODO فارغ بانتظار ترجمة ومراجعة، ثم تُضاف لغات أخرى بنفس الطريقة.
+- الاسم «اكتشف الإسلام | Discover Islam» مقترح وغير معتمد نهائياً.
+- المستودع المقترح: `discover-islam` (عام). معرّف الحزمة المؤقت: `com.discoverislam.discoverIslam` (iOS) — راجعه قبل التوقيع/التوزيع، لأن شهادتك وأداة التوقيع قد تتطلب معرّفاً معيناً.
+
+## البناء عبر GitHub Actions
+
+عند الدفع إلى `main` أو التشغيل اليدوي، يعمل `.github/workflows/build.yml` (Flutter مثبّت على 3.24.5):
+
+1. **iOS (macOS):** يولّد مجلدي `ios/` و`android/` بسكربت `scripts/generate_platforms.sh` (لأنهما غير مولّدين محلياً بعد)، ثم `flutter build ios --release --no-codesign` ويجمّع `Payload/Runner.app` في ملف `discover-islam-unsigned.ipa` يُرفع كـ Artifact باسم `discover-islam-unsigned-ipa`.
+2. **Android (Ubuntu):** يولّد المنصات، ثم `flutter analyze` و`flutter test`، ثم يبني APK ويُرفع كـ Artifact باسم `discover-islam-debug-apk`.
+
+تنزيل النتائج: من صفحة المستودع على GitHub ← تبويب **Actions** ← افتح آخر تشغيل ناجح ← قسم **Artifacts** في الأسفل.
+
+### توقيع الـ IPA
+
+الملف الناتج **غير موقّع** عمداً. نزّله ثم وقّعه بشهادتك الموجودة على جوالك بأداة التوقيع التي تستخدمها، ثم ثبّته. لا توجد أي شهادات أو مفاتيح داخل المستودع، ويمنع `.gitignore` رفع ملفات التوقيع.
+
+### APK: الفرق بين debug وrelease
+
+- **Debug APK** (الحالي): موقّع بمفتاح تصحيح عام، يصلح للتجربة والتثبيت المباشر على أجهزة أندرويد، لكنه أكبر حجماً وغير مناسب للنشر في المتاجر.
+- **Release APK/AAB**: للنشر الرسمي، ويحتاج مفتاح توقيع خاصاً بك (keystore) تحفظه خارج المستودع. الـ APK غير الموقّع أصلاً لا يقبل التثبيت على أندرويد، لذلك لا نبني release غير موقّع. عند الجاهزية للنشر نضيف إعداد توقيع release بمفاتيحك السرية في GitHub Secrets.
+
+## البناء محلياً (عند توفر Flutter)
+
+```bash
+flutter pub get
+bash scripts/generate_platforms.sh   # مرة واحدة إن لم توجد ios/android
+flutter run
+flutter analyze && flutter test
+```
+
+## المحتوى والصوت
+
+- المحتوى: `assets/content/ar.json` (واجهة + أسئلة + رحلات بمشاهد + مصطلحات). إضافة لغة = ملف JSON جديد بنفس البنية بعد الترجمة والمراجعة، ثم تسجيلها في الكود (انظر SPEC.md).
+- الصوت: `assets/audio/*.wav` مولّدة بسكربت `scripts/generate_audio.py` بأدوات Python القياسية فقط (ضجيج مُرشّح يشبه المطر/الهواء + نقرة ناعمة)، فلا حقوق نشر عليها. إعادة توليدها: `python3 scripts/generate_audio.py`.
+- التعليق الصوتي للنصوص غير موجود بعد؛ هو مرحلة لاحقة (تسجيل بشري أو TTS معتمد) كما في SPEC.md.
+
+---
+
+## English summary
+
+**Discover Islam** is an offline Flutter app introducing Islam to non-Muslims: calm tone, no debate or pressure, no music, no depictions of prophets, and every religious statement sourced from the Qur'an (surah and ayah). Lessons are short animated scenes (code-drawn Islamic geometric patterns, smooth transitions) with in-scene interactions (tap-to-reveal, multiple-choice quiz, reflective counter) and optional calm nature sounds (locally generated, off by default).
+
+Arabic (RTL) ships first; `en.json`/`ru.json` are empty TODO structures awaiting reviewed translations. CI (`.github/workflows/build.yml`, Flutter 3.24.5 pinned) builds an **unsigned IPA** on macOS for you to sign with your own certificate, and a **debug APK** on Ubuntu for testing. Content is a first draft and needs scholarly review before any public release.
