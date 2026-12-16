@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand.dart';
+
 /// A tappable list card used for questions and journeys.
 class ContentCard extends StatelessWidget {
   const ContentCard({
@@ -21,15 +23,24 @@ class ContentCard extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.primaryContainer,
-          foregroundColor: theme.colorScheme.onPrimaryContainer,
-          child: Icon(icon, size: 20),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: theme.colorScheme.primaryContainer,
+            border: Border.all(color: Brand.gold.withAlpha(160), width: 1.4),
+          ),
+          child: Icon(
+            icon,
+            size: 21,
+            color: theme.colorScheme.onPrimaryContainer,
+          ),
         ),
         title: Text(
           title,
@@ -48,7 +59,7 @@ class ContentCard extends StatelessWidget {
                 ),
               ),
         // In RTL this chevron points to the left (forward direction).
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(Icons.chevron_right, color: Brand.goldDark),
         onTap: onTap,
       ),
     );

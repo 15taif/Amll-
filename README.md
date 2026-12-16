@@ -6,19 +6,20 @@
 
 تطبيق Flutter تعريفي بالإسلام موجّه لغير المسلمين: أسلوب هادئ يحترم عقل القارئ، لا جدال ولا ضغط، لا موسيقى إطلاقاً، لا صور للأنبياء، وكل معلومة دينية بمصدرها من القرآن الكريم (السورة ورقم الآية). المحتوى مُعدّ ومراجَع مسبقاً داخل ملفات JSON، ولا توجد إجابات ذكاء اصطناعي داخل التطبيق. يعمل دون اتصال، وبدون حسابات وبدون سيرفر.
 
-وليس التطبيق نصوصاً فقط: الرحلات عبارة عن **مشاهد متحركة قصيرة** (أنماط هندسية إسلامية مرسومة بالكود، انتقالات ناعمة، ظهور متتابع للنص) مع **تفاعلات** داخل المشاهد: اكشف البطاقة، سؤال اختيار من متعدد، وعدّاد تأملي. وتوجد **أصوات طبيعة هادئة اختيارية** (مطر خفيف ونقرة ناعمة، مولّدة محلياً، بلا موسيقى) وهي **موقوفة افتراضياً** وتُفعَّل بزر واضح داخل الدرس.
+وليس التطبيق نصوصاً فقط: الرحلات عبارة عن **تجربة فيديو داكنة مضيئة بملء الشاشة** بروح واجهات الذكر الهادئة: خلفية طبيعية ليلية متحركة مرسومة بالكود تختلف بحسب الرحلة (بحر ليلي، سماء ونجوم، واحة هادئة، أشعة نور تحت الماء) مع كرة نور تتنفس خلف النص، و**نص كبير أنيق يظهر تدريجياً كلمة كلمة** مع إبراز الكلمة الحالية بذهبي مضيء، و**قوس خرز مسبحة مضيء يمتلئ خرزة خرزة** مع التقدم وعدّاد دائري بسيط في منتصفه، ولمس الشاشة للتقدم. وفيه **تشغيل تلقائي** كالفيديو مع إيقاف مؤقت وإعادة مشهد وشريط تقدم، و**تعليق صوتي عربي هادئ** بنطق الجهاز، و**أصوات طبيعة اختيارية** (مطر خفيف ونقرة ناعمة، مولّدة محلياً، بلا موسيقى) تُخفَض أثناء التعليق. كل الصوت موقوف افتراضياً ويُفعَّل بأزرار واضحة، وفيه زر تقليل حركة يحترم إعداد النظام أيضاً. وتوجد **تفاعلات** داخل المشاهد: اكشف البطاقة، سؤال اختيار من متعدد، وعدّاد تأملي، وهي توقف التشغيل التلقائي حتى يجيب المستخدم.
 
 ## الحالة
 
 - اللغة: العربية أولاً (RTL). ملفا `en.json` و`ru.json` هيكل TODO فارغ بانتظار ترجمة ومراجعة، ثم تُضاف لغات أخرى بنفس الطريقة.
 - الاسم «اكتشف الإسلام | Discover Islam» مقترح وغير معتمد نهائياً.
+- الإصدار 0.2.0: أيقونة مصممة (نجمة ثمانية ذهبية على أخضر مزرقّ) وهوية بصرية موحدة، تعليق صوتي بنطق الجهاز، 5 رحلات (24 مشهداً)، 12 سؤالاً، 20 مصطلحاً. اللغات مؤجلة لما بعد الانتهاء من العربية.
 - المستودع المقترح: `discover-islam` (عام). معرّف الحزمة المؤقت: `com.discoverislam.discoverIslam` (iOS) — راجعه قبل التوقيع/التوزيع، لأن شهادتك وأداة التوقيع قد تتطلب معرّفاً معيناً.
 
 ## البناء عبر GitHub Actions
 
 عند الدفع إلى `main` أو التشغيل اليدوي، يعمل `.github/workflows/build.yml` (Flutter مثبّت على 3.24.5):
 
-1. **iOS (macOS):** يولّد مجلدي `ios/` و`android/` بسكربت `scripts/generate_platforms.sh` (لأنهما غير مولّدين محلياً بعد)، ثم `flutter build ios --release --no-codesign` ويجمّع `Payload/Runner.app` في ملف `discover-islam-unsigned.ipa` يُرفع كـ Artifact باسم `discover-islam-unsigned-ipa`.
+1. **iOS (macOS):** يولّد مجلدي `ios/` و`android/` بسكربت `scripts/generate_platforms.sh` (لأنهما غير مولّدين محلياً بعد) مع الأيقونة المصممة بكل مقاساتها، ثم `flutter build ios --release --no-codesign` ويجمّع `Payload/Runner.app` في ملف `discover-islam-unsigned.ipa` يُرفع كـ Artifact باسم `discover-islam-unsigned-ipa`.
 2. **Android (Ubuntu):** يولّد المنصات، ثم `flutter analyze` و`flutter test`، ثم يبني APK ويُرفع كـ Artifact باسم `discover-islam-debug-apk`.
 
 تنزيل النتائج: من صفحة المستودع على GitHub ← تبويب **Actions** ← افتح آخر تشغيل ناجح ← قسم **Artifacts** في الأسفل.
@@ -45,12 +46,13 @@ flutter analyze && flutter test
 
 - المحتوى: `assets/content/ar.json` (واجهة + أسئلة + رحلات بمشاهد + مصطلحات). إضافة لغة = ملف JSON جديد بنفس البنية بعد الترجمة والمراجعة، ثم تسجيلها في الكود (انظر SPEC.md).
 - الصوت: `assets/audio/*.wav` مولّدة بسكربت `scripts/generate_audio.py` بأدوات Python القياسية فقط (ضجيج مُرشّح يشبه المطر/الهواء + نقرة ناعمة)، فلا حقوق نشر عليها. إعادة توليدها: `python3 scripts/generate_audio.py`.
-- التعليق الصوتي للنصوص غير موجود بعد؛ هو مرحلة لاحقة (تسجيل بشري أو TTS معتمد) كما في SPEC.md.
+- التعليق الصوتي: نطق الجهاز عبر `flutter_tts` 4.2.0 (مثبّت الإصدار لتوافقه مع Flutter 3.24.5 وiOS 13+). جودة الصوت والصوت العربي المتاح يعتمدان على جهاز المستخدم، وقد لا يوجد صوت عربي في بعض أجهزة أندرويد فيبقى صامتاً دون أن يتعطل الدرس. التسجيل البشري مرحلة لاحقة.
+- الأيقونة: مولّدة بسكربت `scripts/generate_icon.py` (Python قياسي فقط، بلا PIL) داخل مجلدي المنصات في CI، فلا أصول ثنائية في المستودع. معاينة محلية: `python3 scripts/generate_icon.py --preview-dir /tmp/icon-preview`.
 
 ---
 
 ## English summary
 
-**Discover Islam** is an offline Flutter app introducing Islam to non-Muslims: calm tone, no debate or pressure, no music, no depictions of prophets, and every religious statement sourced from the Qur'an (surah and ayah). Lessons are short animated scenes (code-drawn Islamic geometric patterns, smooth transitions) with in-scene interactions (tap-to-reveal, multiple-choice quiz, reflective counter) and optional calm nature sounds (locally generated, off by default).
+**Discover Islam** is an offline Flutter app introducing Islam to non-Muslims: calm tone, no debate or pressure, no music, no depictions of prophets, and every religious statement sourced from the Qur'an (surah and ayah). Lessons feel like a calm full-screen video: continuously animated code-drawn scenes (sky, drifting sun/crescent, eight-point-star lattice, dunes, mosque silhouette, a simple faceless figure) with slow camera movement, word-by-word kinetic typography, optional auto-play synced with an Arabic device-TTS voice-over, in-scene interactions (tap-to-reveal, multiple-choice quiz, reflective counter), and optional calm nature sounds (locally generated, off by default, ducked under narration). Version 0.2.0 adds a designed gold-on-teal eight-point-star icon (generated in CI from a text script), 5 journeys / 24 scenes, 12 questions and 20 glossary terms; extra languages come after Arabic is finished.
 
 Arabic (RTL) ships first; `en.json`/`ru.json` are empty TODO structures awaiting reviewed translations. CI (`.github/workflows/build.yml`, Flutter 3.24.5 pinned) builds an **unsigned IPA** on macOS for you to sign with your own certificate, and a **debug APK** on Ubuntu for testing. Content is a first draft and needs scholarly review before any public release.

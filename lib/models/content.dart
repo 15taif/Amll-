@@ -70,6 +70,14 @@ class UiStrings {
     required this.tapToReveal,
     required this.soundOn,
     required this.soundOff,
+    required this.narrationOn,
+    required this.narrationOff,
+    required this.playLesson,
+    required this.pauseLesson,
+    required this.replayScene,
+    required this.motionOn,
+    required this.motionOff,
+    required this.showFullText,
   });
 
   factory UiStrings.fromJson(Map<String, dynamic> json) {
@@ -102,6 +110,14 @@ class UiStrings {
       tapToReveal: pick('tapToReveal', 'المس البطاقة لتكشف الإجابة'),
       soundOn: pick('soundOn', 'تشغيل الصوت الهادئ'),
       soundOff: pick('soundOff', 'كتم الصوت'),
+      narrationOn: pick('narrationOn', 'تشغيل التعليق الصوتي'),
+      narrationOff: pick('narrationOff', 'إيقاف التعليق الصوتي'),
+      playLesson: pick('playLesson', 'تشغيل الدرس كفيديو'),
+      pauseLesson: pick('pauseLesson', 'إيقاف مؤقت'),
+      replayScene: pick('replayScene', 'إعادة المشهد'),
+      motionOn: pick('motionOn', 'تشغيل الحركة'),
+      motionOff: pick('motionOff', 'تقليل الحركة'),
+      showFullText: pick('showFullText', 'إظهار النص كاملاً'),
     );
   }
 
@@ -128,6 +144,14 @@ class UiStrings {
   final String tapToReveal;
   final String soundOn;
   final String soundOff;
+  final String narrationOn;
+  final String narrationOff;
+  final String playLesson;
+  final String pauseLesson;
+  final String replayScene;
+  final String motionOn;
+  final String motionOff;
+  final String showFullText;
 }
 
 class Verse {

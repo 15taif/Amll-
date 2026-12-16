@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../theme/brand.dart';
 
 /// Displays a Qur'anic verse with its surah/ayah reference.
 class VerseCard extends StatelessWidget {
@@ -17,8 +18,8 @@ class VerseCard extends StatelessWidget {
       elevation: 0,
       color: scheme.primaryContainer,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Brand.gold.withAlpha(140)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

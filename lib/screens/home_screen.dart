@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../theme/brand.dart';
+import '../widgets/animated_visual.dart';
 import '../widgets/content_card.dart';
 import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
@@ -18,7 +20,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final ui = content.ui;
     final featured = content.questions.take(4).toList(growable: false);
 
@@ -26,51 +27,91 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
         Container(
-          padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              colors: [scheme.primary, scheme.tertiary],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
+            borderRadius: BorderRadius.circular(28),
+            color: Brand.nightDeep,
+            border: Border.all(color: Brand.gold.withAlpha(120)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ui.appName,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: scheme.onPrimary,
-                  fontWeight: FontWeight.w800,
-                  height: 1.4,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(
+              children: [
+                // Dark luminous night-sea header, same spirit as the
+                // lesson scenes: moon glow, stars, layered moving waves.
+                const Positioned.fill(
+                  child: AnimatedVisual(
+                    variant: 'waves',
+                    backdrop: 'sea',
+                    fill: true,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                ui.tagline,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: scheme.onPrimary,
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0x59030D18), Colors.transparent],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                ui.welcomeTitle,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: scheme.onPrimary,
-                  fontWeight: FontWeight.w700,
-                  height: 1.6,
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const BrandMark(size: 54),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ui.appName,
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(
+                                    color: Brand.cream,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                Text(
+                                  ui.tagline,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: Brand.goldLight,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        ui.welcomeTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Brand.cream,
+                          fontWeight: FontWeight.w700,
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        ui.welcomeBody,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: Brand.cream,
+                          height: 1.9,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                ui.welcomeBody,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: scheme.onPrimary,
-                  height: 1.9,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 28),
@@ -142,7 +183,7 @@ class _SectionTitle extends StatelessWidget {
           width: 4,
           height: 22,
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
+            color: Brand.gold,
             borderRadius: BorderRadius.circular(2),
           ),
         ),

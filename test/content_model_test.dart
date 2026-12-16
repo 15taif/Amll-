@@ -1,4 +1,5 @@
 import 'package:discover_islam/models/content.dart';
+import 'package:discover_islam/services/narration_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,6 +60,25 @@ void main() {
       content.journeys.first.scenes.first.interaction?.correctIndex,
       0,
     );
+  });
+
+  test('narration text expands symbols and frames the verse', () {
+    const scene = LessonScene(
+      id: 's1',
+      visual: 'star',
+      title: 'من هو محمد ﷺ؟',
+      body: 'هو رسول الله… وخاتم النبيين.',
+      verse: Verse(
+        text: 'وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ',
+        reference: 'سورة الأنبياء، الآية 107',
+      ),
+    );
+    final spoken = NarrationService.spokenText(scene);
+    expect(spoken, contains('صلى الله عليه وسلم'));
+    expect(spoken, contains('قال الله تعالى'));
+    expect(spoken, contains('سورة الأنبياء، الآية 107'));
+    expect(spoken, isNot(contains('ﷺ')));
+    expect(spoken, isNot(contains('…')));
   });
 
   test('tolerates a TODO language stub', () {

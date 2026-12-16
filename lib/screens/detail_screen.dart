@@ -23,7 +23,16 @@ class QuestionDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          AnimatedVisual(variant: question.visual, height: 180),
+          AnimatedVisual(
+            variant: question.visual,
+            backdrop: switch (question.visual) {
+              'moon' || 'star' => 'sky',
+              'sun' || 'hands' || 'heart' => 'oasis',
+              'book' => 'underwater',
+              _ => 'sea',
+            },
+            height: 180,
+          ),
           const SizedBox(height: 20),
           Text(
             question.shortAnswer,

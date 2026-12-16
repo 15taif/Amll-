@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/journeys_screen.dart';
 import 'screens/learn_more_screen.dart';
 import 'services/content_loader.dart';
+import 'theme/brand.dart';
 
 class DiscoverIslamApp extends StatelessWidget {
   const DiscoverIslamApp({super.key});
@@ -34,20 +35,55 @@ class DiscoverIslamApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme(Brightness brightness) {
+    // Brand identity matching the app icon: deep teal + warm gold + cream.
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0E6B5C),
+      seedColor: Brand.teal,
       brightness: brightness,
+    ).copyWith(
+      secondary: Brand.goldDark,
+      onSecondary: Colors.white,
+      secondaryContainer: brightness == Brightness.light
+          ? const Color(0xFFF3E5C3)
+          : const Color(0xFF4A3A17),
+      onSecondaryContainer: brightness == Brightness.light
+          ? const Color(0xFF4A3A17)
+          : Brand.goldLight,
+      tertiary: Brand.tealLight,
     );
     return ThemeData(
       colorScheme: scheme,
       useMaterial3: true,
       scaffoldBackgroundColor:
-          brightness == Brightness.light ? const Color(0xFFF7F3EA) : null,
+          brightness == Brightness.light ? Brand.cream : const Color(0xFF0A1F1B),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
+      ),
+      cardTheme: CardTheme(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        indicatorColor: Brand.gold.withAlpha(90),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w800
+                : FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
