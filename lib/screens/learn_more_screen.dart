@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
 class LearnMoreScreen extends StatelessWidget {
@@ -24,16 +25,21 @@ class LearnMoreScreen extends StatelessWidget {
               ),
         ),
         const SizedBox(height: 16),
-        for (final paragraph in learnMore.body) ...[
-          Text(
-            paragraph,
-            style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
+        for (var i = 0; i < learnMore.body.length; i++) ...[
+          FadeSlideIn(
+            index: i,
+            child: Text(
+              learnMore.body[i],
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
+            ),
           ),
           const SizedBox(height: 14),
         ],
         const SizedBox(height: 6),
-        for (final suggestion in learnMore.suggestions) ...[
-          Row(
+        for (var i = 0; i < learnMore.suggestions.length; i++) ...[
+          FadeSlideIn(
+            index: i + 1,
+            child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
@@ -43,11 +49,12 @@ class LearnMoreScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  suggestion,
+                  learnMore.suggestions[i],
                   style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 14),
         ],

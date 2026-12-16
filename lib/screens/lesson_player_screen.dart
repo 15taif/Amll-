@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
-import '../services/narration_service.dart';
 import '../services/progress_service.dart';
 import '../services/sound_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/bead_arc.dart';
 import '../widgets/kinetic_text.dart';
+import '../widgets/motion.dart';
 import '../widgets/opening_moments.dart';
 import '../widgets/stretchy_title.dart';
 
@@ -22,11 +22,11 @@ import '../widgets/stretchy_title.dart';
 /// bottom. Few elements, soft light on darkness. Scenes stay dark in
 /// both app themes, like a video.
 ///
-/// - Optional auto-play: scenes advance on a reading-time estimate, or
-///   right after the voice-over finishes when narration is on.
-///   Interactions pause auto-play until the user answers.
-/// - Optional Arabic voice-over (device TTS) and calm nature sound
-///   (never music), each with a clear toggle; reduced-motion support.
+/// - Optional auto-play: scenes advance on a reading-time estimate
+///   from the text length. Interactions pause auto-play until the
+///   user answers.
+/// - Optional calm nature sound (never music) with a clear toggle;
+///   reduced-motion support.
 /// - Tapping the scene completes the words, then advances.
 class LessonPlayerScreen extends StatefulWidget {
   const LessonPlayerScreen({
@@ -51,7 +51,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   bool _forward = true;
   bool _autoPlay = false;
   bool _paused = false;
-  bool _narration = false;
   bool _motion = true;
   bool _motionInitialised = false;
   int _replay = 0;
@@ -96,7 +95,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
   }
 
-  /// Reading-time estimate for auto-play when narration is off.
+  /// Reading-time estimate for auto-play, from the text length.
   Duration get _sceneDuration {
     final words = _scene.body.trim().split(RegExp(r'\s+')).length +
         (_scene.verse?.text.trim().split(RegExp(r'\s+')).length ?? 0);
@@ -131,7 +130,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void dispose() {
     _advanceTimer?.cancel();
-    NarrationService.instance.stop();
     SoundService.instance.stopAmbient();
     super.dispose();
   }
@@ -142,22 +140,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     _wordProgress = _motion ? 0 : 1;
     _interactionDone = _scene.interaction == null;
     _advanceTimer?.cancel();
-    if (_narration && !_paused) {
-      _speakCurrent();
-    } else if (_autoPlay && !_paused) {
+    if (_autoPlay && !_paused) {
       _scheduleAdvance(_sceneDuration);
     }
   }
 
-  void _speakCurrent() {
-    final token = _sceneToken;
-    NarrationService.instance.speakScene(_scene).then((_) {
-      if (!mounted || token != _sceneToken || _paused) return;
-      if (_autoPlay && _interactionDone) {
-        _scheduleAdvance(const Duration(milliseconds: 1400));
-      }
-    });
-  }
 
   void _scheduleAdvance(Duration delay) {
     _advanceTimer?.cancel();
@@ -178,8 +165,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     _textDone = true;
     _wordProgress = 1;
     if (mounted) setState(() {});
-    // With narration, advancement waits for the voice to finish instead.
-    if (_autoPlay && !_narration && _interactionDone) {
+    if (_autoPlay && _interactionDone) {
       _scheduleAdvance(const Duration(milliseconds: 2600));
     }
   }
@@ -187,7 +173,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   void _onInteractionCompleted() {
     if (_interactionDone) return;
     _interactionDone = true;
-    if (_autoPlay && !_paused && !NarrationService.instance.speaking.value) {
+    if (_autoPlay && !_paused) {
       _scheduleAdvance(const Duration(milliseconds: 2800));
     }
   }
@@ -207,13 +193,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   void _goNext({bool auto = false}) {
     if (!auto) SoundService.instance.playClick();
     _advanceTimer?.cancel();
-    NarrationService.instance.stop();
     if (_isLast) {
       ProgressService.instance
           .markJourneyCompleted(widget.journey.id, _scenes.length);
       // Phase 4: geometric shards gather and burst softly around
-      // «الله» before leaving; tap to skip. Auto-play and narration
-      // are already stopped above.
+      // «الله» before leaving; tap to skip. Auto-play is already
+      // stopped above.
       setState(() {
         _autoPlay = false;
         _showCompletion = true;
@@ -232,7 +217,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     if (_isFirst) return;
     SoundService.instance.playClick();
     _advanceTimer?.cancel();
-    NarrationService.instance.stop();
     setState(() {
       _forward = false;
       _index--;
@@ -250,34 +234,16 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       _beginScene();
     } else if (_paused) {
       setState(() => _paused = false);
-      if (_narration) {
-        _speakCurrent();
-      } else {
-        _scheduleAdvance(const Duration(seconds: 4));
-      }
+      _scheduleAdvance(const Duration(seconds: 4));
     } else {
       setState(() => _paused = true);
       _advanceTimer?.cancel();
-      NarrationService.instance.stop();
-    }
+      }
   }
 
-  void _toggleNarration() {
-    setState(() => _narration = !_narration);
-    if (_narration) {
-      _paused = false;
-      _speakCurrent();
-    } else {
-      NarrationService.instance.stop();
-      if (_autoPlay && !_paused && _interactionDone) {
-        _scheduleAdvance(const Duration(seconds: 4));
-      }
-    }
-  }
 
   void _replayScene() {
     SoundService.instance.playClick();
-    NarrationService.instance.stop();
     setState(() => _replay++);
     _beginScene();
   }
@@ -302,19 +268,26 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           fit: StackFit.expand,
           children: [
             // Dark luminous nature backdrop, cross-fading between scenes.
+            // Cinematic scene change (phase 5): long crossfade with a
+            // parallax slide and a slow zoom settle, no jumps. The
+            // outgoing scene drifts the opposite way as it fades.
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 1150),
+              duration: const Duration(milliseconds: 1450),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (currentChild, previousChildren) => Stack(
+                fit: StackFit.expand,
+                children: [...previousChildren, if (currentChild != null) currentChild],
+              ),
               transitionBuilder: (child, animation) {
-                final begin = Offset(_forward ? -0.025 : 0.025, 0);
+                final begin = Offset(_forward ? -0.055 : 0.055, 0.012);
                 return FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
                     position: Tween<Offset>(begin: begin, end: Offset.zero)
                         .animate(animation),
                     child: ScaleTransition(
-                      scale: Tween<double>(begin: 1.015, end: 1)
+                      scale: Tween<double>(begin: 1.045, end: 1)
                           .animate(animation),
                       child: child,
                     ),
@@ -355,9 +328,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                       child: TweenAnimationBuilder<double>(
                         key: ValueKey<int>(_sceneToken),
                         tween: Tween<double>(begin: 0, end: 1),
-                        duration: _narration
-                            ? _sceneDuration + const Duration(seconds: 6)
-                            : _sceneDuration,
+                        duration: _sceneDuration,
                         builder: (context, value, _) =>
                             LinearProgressIndicator(
                           value: value,
@@ -370,7 +341,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(28, 10, 28, 6),
-                      child: _SceneView(
+                      // Entrance-only fade/rise over the crossfading
+                      // backdrop (an AnimatedSwitcher here would keep
+                      // two KineticTexts alive under one GlobalKey).
+                      child: FadeSlideIn(
+                        key: ValueKey<String>('enter-${scene.id}-$_replay'),
+                        child: _SceneView(
                         key: ValueKey<String>('${scene.id}-$_replay'),
                         scene: scene,
                         ui: ui,
@@ -383,6 +359,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                         onWordProgress: _onWordProgress,
                         onTextCompleted: _onTextCompleted,
                         onInteractionCompleted: _onInteractionCompleted,
+                        ),
                       ),
                     ),
                   ),
@@ -430,18 +407,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               ),
             ),
           ),
-          ValueListenableBuilder<bool>(
-            valueListenable: NarrationService.instance.speaking,
-            builder: (context, speaking, _) => _roundButton(
-              icon: _narration
-                  ? (speaking ? Icons.record_voice_over : Icons.voice_over_off)
-                  : Icons.record_voice_over_outlined,
-              tooltip: _narration ? ui.narrationOff : ui.narrationOn,
-              active: _narration,
-              onPressed: _toggleNarration,
-            ),
-          ),
-          const SizedBox(width: 6),
           ValueListenableBuilder<bool>(
             valueListenable: SoundService.instance.enabled,
             builder: (context, enabled, _) => _roundButton(
@@ -638,7 +603,7 @@ class _SceneView extends StatelessWidget {
           ),
         if (scene.verse != null && textDone) ...[
           const SizedBox(height: 20),
-          _FadeSlideIn(child: _VerseLine(verse: scene.verse!, ui: ui)),
+          FadeSlideIn(child: _VerseLine(verse: scene.verse!, ui: ui)),
         ],
         const SizedBox(height: 26),
         // Glowing bead arc with the simple circular counter in its middle.
@@ -754,7 +719,7 @@ class _BeadCounter extends StatelessWidget {
               children: [
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(end: progress.clamp(0, 1)),
-                  duration: const Duration(milliseconds: 450),
+                  duration: const Duration(milliseconds: 700),
                   curve: Curves.easeOutCubic,
                   builder: (context, value, _) => CircularProgressIndicator(
                     value: value,
@@ -795,31 +760,6 @@ class _BeadCounter extends StatelessWidget {
   }
 }
 
-/// Gentle fade/slide entrance for verse and interaction blocks.
-class _FadeSlideIn extends StatelessWidget {
-  const _FadeSlideIn({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 550),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, 14 * (1 - value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-}
 
 /// Dark glass surface for interactions, so they sit quietly on the scene.
 BoxDecoration _glassDecoration({Color? border}) {

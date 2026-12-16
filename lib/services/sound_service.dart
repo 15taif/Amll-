@@ -61,24 +61,6 @@ class SoundService {
     }
   }
 
-  /// Lowers the ambient sound while narration is speaking.
-  Future<void> duckAmbient() async {
-    try {
-      await _ambientPlayer?.setVolume(0.06);
-    } catch (_) {
-      // Ignore audio failures.
-    }
-  }
-
-  /// Restores the ambient sound level after narration.
-  Future<void> unduckAmbient() async {
-    try {
-      await _ambientPlayer?.setVolume(0.22);
-    } catch (_) {
-      // Ignore audio failures.
-    }
-  }
-
   /// Stops ambient sound when leaving the lesson player.
   Future<void> stopAmbient() async {
     try {

@@ -165,8 +165,24 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                         child: Column(
                           children: [
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 600),
+                              duration: const Duration(milliseconds: 750),
                               switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.06),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: ScaleTransition(
+                                    scale: Tween<double>(begin: 0.96, end: 1)
+                                        .animate(animation),
+                                    child: child,
+                                  ),
+                                ),
+                              ),
                               // Stretches elastically while pressed;
                               // tap-anywhere counting still fires.
                               child: StretchyTitle(
@@ -199,6 +215,12 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                               ),
                             ),
                             const SizedBox(height: 14),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 650),
+                              switchInCurve: Curves.easeOutCubic,
+                              child: Column(
+                                key: ValueKey<String>('virtue-${dhikr.id}'),
+                                children: [
                             Text(
                               dhikr.virtue,
                               textAlign: TextAlign.center,
@@ -216,6 +238,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 color: Brand.goldLight.withAlpha(200),
                                 letterSpacing: 0.4,
                                 shadows: textShadow,
+                              ),
+                            ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 22),
@@ -516,7 +541,7 @@ class _CircularCounter extends StatelessWidget {
         children: [
           TweenAnimationBuilder<double>(
             tween: Tween<double>(end: progress),
-            duration: const Duration(milliseconds: 450),
+            duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
             builder: (context, value, _) => CircularProgressIndicator(
               value: value,
@@ -529,7 +554,22 @@ class _CircularCounter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
+                duration: const Duration(milliseconds: 380),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.72, end: 1).animate(animation),
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.22),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                ),
                 child: Text(
                   complete ? '✓' : '$count',
                   key: ValueKey<String>(complete ? 'done' : '$count'),

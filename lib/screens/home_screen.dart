@@ -5,6 +5,7 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/content_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
@@ -128,11 +129,14 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 28),
         _SectionTitle(title: ui.startFromQuestion),
         const SizedBox(height: 12),
-        for (final question in featured) ...[
-          ContentCard(
-            title: question.title,
-            subtitle: question.shortAnswer,
-            onTap: () => _openQuestion(context, question),
+        for (var i = 0; i < featured.length; i++) ...[
+          FadeSlideIn(
+            index: i,
+            child: ContentCard(
+              title: featured[i].title,
+              subtitle: featured[i].shortAnswer,
+              onTap: () => _openQuestion(context, featured[i]),
+            ),
           ),
           const SizedBox(height: 10),
         ],
@@ -143,13 +147,16 @@ class HomeScreen extends StatelessWidget {
           valueListenable: ProgressService.instance.revision,
           builder: (context, _, __) => Column(
             children: [
-              for (final journey in content.journeys) ...[
-                ContentCard(
-                  title: journey.title,
-                  subtitle: _journeySubtitle(journey),
-                  icon: Icons.route_outlined,
-                  progress: _journeyProgress(journey),
-                  onTap: () => _openJourney(context, journey),
+              for (var i = 0; i < content.journeys.length; i++) ...[
+                FadeSlideIn(
+                  index: i,
+                  child: ContentCard(
+                    title: content.journeys[i].title,
+                    subtitle: _journeySubtitle(content.journeys[i]),
+                    icon: Icons.route_outlined,
+                    progress: _journeyProgress(content.journeys[i]),
+                    onTap: () => _openJourney(context, content.journeys[i]),
+                  ),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -276,7 +283,7 @@ class HomeScreen extends StatelessWidget {
 
   void _openQuestion(BuildContext context, Question question) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      SmoothPageRoute<void>(
         builder: (_) => QuestionDetailScreen(
           question: question,
           sourcesLabel: content.ui.sources,
@@ -293,7 +300,7 @@ class HomeScreen extends StatelessWidget {
     int initialIndex = 0,
   }) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      SmoothPageRoute<void>(
         builder: (_) => LessonPlayerScreen(
           journey: journey,
           ui: content.ui,

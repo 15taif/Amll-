@@ -4,6 +4,7 @@ import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/content_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
 
@@ -36,7 +37,7 @@ class _FaqScreenState extends State<FaqScreen> {
         .where((question) => question.matches(normalized))
         .where(
           (question) =>
-              !_favouritesOnly || progress.isFavourite(question.id),
+              !_favouritesOnly || progress.isFavourite(results[i].id),
         )
         .toList(growable: false);
 
@@ -95,14 +96,16 @@ class _FaqScreenState extends State<FaqScreen> {
             ),
           )
         else
-          for (final question in results) ...[
-            ContentCard(
-              title: question.title,
-              subtitle: question.shortAnswer,
+          for (var i = 0; i < results.length; i++) ...[
+            FadeSlideIn(
+              index: i,
+              child: ContentCard(
+              title: results[i].title,
+              subtitle: results[i].shortAnswer,
               trailingAction: ValueListenableBuilder<int>(
                 valueListenable: progress.revision,
                 builder: (context, _, __) {
-                  final favourite = progress.isFavourite(question.id);
+                  final favourite = progress.isFavourite(results[i].id);
                   return IconButton(
                     icon: Icon(
                       favourite ? Icons.star : Icons.star_outline,
@@ -111,7 +114,7 @@ class _FaqScreenState extends State<FaqScreen> {
                     tooltip:
                         favourite ? ui.removeFavourite : ui.addFavourite,
                     onPressed: () {
-                      progress.toggleFavourite(question.id);
+                      progress.toggleFavourite(results[i].id);
                       if (_favouritesOnly) setState(() {});
                     },
                   );
@@ -119,9 +122,9 @@ class _FaqScreenState extends State<FaqScreen> {
               ),
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  SmoothPageRoute<void>(
                     builder: (_) => QuestionDetailScreen(
-                      question: question,
+                      question: results[i],
                       sourcesLabel: ui.sources,
                       favouriteLabel: ui.addFavourite,
                       unfavouriteLabel: ui.removeFavourite,
@@ -129,6 +132,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   ),
                 );
               },
+              ),
             ),
             const SizedBox(height: 10),
           ],

@@ -1,14 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../theme/brand.dart';
 
-/// Kinetic typography: words appear one by one like a calm video caption,
-/// with the current word highlighted in brand gold.
+/// Kinetic typography (phase 5, smoother): words flow in one by one
+/// like a calm video caption — each word fades, rises a few pixels
+/// and settles from a slight scale, while a soft gold glow travels
+/// from word to word without jumping: the current word glows, then
+/// the glow hands over smoothly as the next word arrives.
 ///
-/// Tapping completes the reveal instantly. When [animate] is false (reduced
-/// motion) the full text is shown immediately. [onCompleted] fires once the
+/// Driven by one continuous [AnimationController], so the reveal is
+/// frame-smooth rather than timer-stepped. Tapping completes the
+/// reveal instantly. When [animate] is false (reduced motion) the
+/// full text is shown immediately. [onCompleted] fires once the
 /// whole text is visible, whether by timing or by tap.
 class KineticText extends StatefulWidget {
   const KineticText({
@@ -16,7 +19,7 @@ class KineticText extends StatefulWidget {
     required this.text,
     required this.style,
     this.animate = true,
-    this.wordInterval = const Duration(milliseconds: 300),
+    this.wordInterval = const Duration(milliseconds: 280),
     this.onCompleted,
     this.onProgress,
     this.highlightColor,
@@ -33,8 +36,8 @@ class KineticText extends StatefulWidget {
   /// bead arc can fill in step with the words.
   final ValueChanged<double>? onProgress;
 
-  /// Colour of the current word; defaults to brand gold-dark. Dark scenes
-  /// pass a luminous gold instead.
+  /// Colour of the glowing current word; defaults to brand gold-dark.
+  /// Dark scenes pass a luminous gold instead.
   final Color? highlightColor;
   final TextAlign textAlign;
 
@@ -42,56 +45,46 @@ class KineticText extends StatefulWidget {
   State<KineticText> createState() => KineticTextState();
 }
 
-class KineticTextState extends State<KineticText> {
+class KineticTextState extends State<KineticText>
+    with SingleTickerProviderStateMixin {
   late final List<String> _words;
-  int _visible = 0;
-  Timer? _timer;
+  late final AnimationController _controller;
   bool _completed = false;
+  double _lastReported = -1;
 
   @override
   void initState() {
     super.initState();
     _words = widget.text.trim().split(RegExp(r'\s+'));
+    final total = widget.wordInterval * _words.length +
+        const Duration(milliseconds: 520);
+    _controller = AnimationController(vsync: this, duration: total)
+      ..addListener(_reportProgress)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _complete();
+      });
     if (widget.animate && _words.length > 1) {
-      _visible = 1;
-      _timer = Timer.periodic(widget.wordInterval, (_) => _advance());
+      _controller.forward();
     } else {
-      _visible = _words.length;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _complete());
+      _controller.value = 1;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _reportProgress();
+        _complete();
+      });
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reportProgress());
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
   void _reportProgress() {
-    if (_words.isEmpty) return;
-    widget.onProgress?.call((_visible / _words.length).clamp(0, 1));
-  }
-
-  void _advance() {
-    if (!mounted) return;
-    if (_visible >= _words.length) {
-      _timer?.cancel();
-      _complete();
-      return;
-    }
-    setState(() => _visible++);
-    _reportProgress();
-    if (_visible >= _words.length) {
-      _timer?.cancel();
-      // Keep the last word highlighted briefly, then settle.
-      Timer(const Duration(milliseconds: 650), () {
-        if (mounted) {
-          setState(() {});
-          _complete();
-        }
-      });
-    }
+    final progress = _controller.value.clamp(0.0, 1.0);
+    if ((progress - _lastReported).abs() < 0.01 && progress < 1) return;
+    _lastReported = progress;
+    widget.onProgress?.call(progress);
   }
 
   void _complete() {
@@ -102,44 +95,89 @@ class KineticTextState extends State<KineticText> {
 
   /// Reveal the whole text now (tap / accessibility shortcut).
   void completeNow() {
-    _timer?.cancel();
-    if (_visible < _words.length) {
-      setState(() => _visible = _words.length);
+    if (_controller.value < 1) {
+      // A quick settle instead of a hard cut, unless reduced motion.
+      if (widget.animate) {
+        _controller.animateTo(
+          1,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+      } else {
+        _controller.value = 1;
+      }
     }
     _reportProgress();
-    _complete();
+    if (!widget.animate) _complete();
   }
 
-  bool get isComplete => _visible >= _words.length;
+  bool get isComplete => _controller.value >= 1;
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = widget.style.color ?? Theme.of(context).colorScheme.onSurface;
-    final spans = <TextSpan>[];
-    for (var i = 0; i < _words.length; i++) {
-      final shown = i < _visible;
-      final current = shown && i == _visible - 1 && !isComplete;
-      spans.add(
-        TextSpan(
-          text: i == 0 ? _words[i] : ' ${_words[i]}',
-          style: widget.style.copyWith(
-            color: !shown
-                ? baseColor.withAlpha(0)
-                : current
-                    ? (widget.highlightColor ?? Brand.goldDark)
-                    : baseColor,
-            fontWeight: current ? FontWeight.w800 : widget.style.fontWeight,
-          ),
-        ),
-      );
-    }
+    final baseColor =
+        widget.style.color ?? Theme.of(context).colorScheme.onSurface;
+    final highlight = widget.highlightColor ?? Brand.goldDark;
     return Semantics(
       label: widget.text,
       child: GestureDetector(
         onTap: completeNow,
-        child: RichText(
-          textAlign: widget.textAlign,
-          text: TextSpan(children: spans),
+        child: ExcludeSemantics(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final flow = _controller.value * _words.length;
+              return Wrap(
+                alignment: widget.textAlign == TextAlign.center
+                    ? WrapAlignment.center
+                    : WrapAlignment.start,
+                spacing: 7,
+                runSpacing: 2,
+                children: [
+                  for (var i = 0; i < _words.length; i++)
+                    _word(i, flow, baseColor, highlight),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _word(int index, double flow, Color baseColor, Color highlight) {
+    // This word's own entrance: 0 before its turn, 1 once settled.
+    final entrance = Curves.easeOutCubic.transform(
+      (flow - index).clamp(0.0, 1.0),
+    );
+    // Glow handover: strongest just after the word lands, fading as
+    // the following words arrive — no colour jump between words.
+    final glow = entrance <= 0
+        ? 0.0
+        : (1.6 - (flow - index)).clamp(0.0, 1.0) * entrance;
+    final color = Color.lerp(baseColor, highlight, glow)!;
+    return Opacity(
+      opacity: entrance,
+      child: Transform.translate(
+        offset: Offset(0, 12 * (1 - entrance)),
+        child: Transform.scale(
+          scale: 0.92 + 0.08 * entrance + 0.03 * glow,
+          child: Text(
+            _words[index],
+            style: widget.style.copyWith(
+              color: color,
+              fontWeight:
+                  glow > 0.45 ? FontWeight.w800 : widget.style.fontWeight,
+              shadows: [
+                ...?widget.style.shadows,
+                if (glow > 0.05)
+                  Shadow(
+                    color: highlight.withAlpha((150 * glow).round()),
+                    blurRadius: 16 * glow,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

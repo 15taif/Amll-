@@ -23,6 +23,11 @@ import '../theme/brand.dart';
 /// - `hill` (phase 4): green night hill under a deep blue starry sky,
 ///   grass tips catching the light — ethics.
 ///
+/// Phase 5 makes the motion richer and smoother: multi-speed parallax
+/// layers, a continuous slow camera drift, travelling wave motion in
+/// sea/flowers/grass, more numerous twinkling light particles, and a
+/// breathing glow with a soft expanding ring.
+///
 /// The scene is always dark (a video-like experience) in both light and
 /// dark app themes. [variant] keys come from content JSON and only pick
 /// the small emblem shown in card headers. Set [animate] to false for
@@ -117,14 +122,21 @@ class _AnimatedVisualState extends State<AnimatedVisual>
       animation: _controller,
       builder: (context, child) {
         final phase = _controller.value;
-        // Very slow camera drift so layers feel alive without distracting.
+        // Continuous slow camera: breathing zoom plus a two-axis drift
+        // at different periods, so the frame never sits still.
         final zoom = widget.animate
-            ? 1.04 + 0.02 * math.sin(phase * math.pi * 2)
-            : 1.04;
-        final pan = widget.animate ? 6 * math.sin(phase * math.pi * 2) : 0.0;
-        return ClipRect(
-          child: Transform.translate(
-            offset: Offset(pan, 0),
+            ? 1.055 + 0.022 * math.sin(phase * math.pi * 2)
+            : 1.05;
+        final pan = widget.animate
+            ? Offset(
+                9 * math.sin(phase * math.pi * 2),
+                5 * math.sin(phase * math.pi * 4 + 1.3),
+              )
+            : Offset.zero;
+        return RepaintBoundary(
+          child: ClipRect(
+            child: Transform.translate(
+              offset: pan,
             child: Transform.scale(
               scale: zoom,
               child: Stack(
@@ -177,6 +189,7 @@ class _AnimatedVisualState extends State<AnimatedVisual>
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           ),
@@ -271,9 +284,14 @@ class _NightScenePainter extends CustomPainter {
   }
 
   void _paintStars(Canvas canvas, Size size) {
-    final count = backdrop == 'underwater' ? 26 : 90;
+    final count = backdrop == 'underwater' ? 30 : 125;
     for (var i = 0; i < count; i++) {
-      final x = _rand(i * 3 + 1) * size.width;
+      // Nearer stars drift a touch more: quiet parallax.
+      final depth = _rand(i * 3 + 3);
+      final drift = animate
+          ? math.sin(_t * math.pi * 2 + i * 0.7) * (1 + depth * 5)
+          : 0.0;
+      final x = _rand(i * 3 + 1) * size.width + drift;
       final y = _rand(i * 3 + 2) * size.height * 0.62;
       final base = 0.35 + _rand(i * 3 + 3) * 0.65;
       final twinkle = animate
@@ -306,14 +324,26 @@ class _NightScenePainter extends CustomPainter {
         stops: const [0, 0.55, 1],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, orb);
+    // A soft ring expanding outward as the orb breathes in.
+    if (animate) {
+      canvas.drawCircle(
+        center,
+        radius * (1.02 + 0.30 * breath),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3
+          ..color = Brand.goldLight
+              .withAlpha((44 * (1 - breath)).round().clamp(0, 255)),
+      );
+    }
   }
 
   void _paintCloudFog(Canvas canvas, Size size) {
-    for (var i = 0; i < 5; i++) {
-      final speed = 0.012 + i * 0.004;
+    for (var i = 0; i < 7; i++) {
+      final speed = 0.010 + i * 0.005;
       final drift = animate ? ((_t * speed * 36 + _rand(i + 900)) % 1.3) : _rand(i + 900);
       final cx = (drift - 0.15) * size.width;
-      final cy = size.height * (0.14 + i * 0.11);
+      final cy = size.height * (0.12 + i * 0.085);
       final w = size.width * (0.55 + _rand(i + 910) * 0.4);
       final h = size.height * 0.055;
       final fog = Paint()
@@ -367,10 +397,11 @@ class _NightScenePainter extends CustomPainter {
     }
     // Layered waves.
     const layers = <(double, double, int)>[
-      (0.70, 7, 46),
-      (0.78, 10, 66),
-      (0.87, 13, 92),
-      (0.96, 16, 130),
+      (0.68, 6, 38),
+      (0.75, 8, 54),
+      (0.82, 11, 74),
+      (0.90, 14, 100),
+      (0.97, 17, 136),
     ];
     for (var layer = 0; layer < layers.length; layer++) {
       final (base, amp, alpha) = layers[layer];
@@ -379,11 +410,18 @@ class _NightScenePainter extends CustomPainter {
       for (var x = 0.0; x <= size.width; x += 6) {
         final y = size.height * base +
             amp *
-                math.sin(
-                  (x / size.width) * math.pi * (3 + layer) +
-                      (animate ? _t * math.pi * 2 * speed : 0) +
-                      layer * 1.9,
-                );
+                    math.sin(
+                      (x / size.width) * math.pi * (3 + layer) +
+                          (animate ? _t * math.pi * 2 * speed : 0) +
+                          layer * 1.9,
+                    ) +
+                amp *
+                    0.38 *
+                    math.sin(
+                      (x / size.width) * math.pi * (7 + layer * 2) -
+                          (animate ? _t * math.pi * 2 * speed * 1.7 : 0) +
+                          layer,
+                    );
         path.lineTo(x, y);
       }
       path
@@ -398,11 +436,18 @@ class _NightScenePainter extends CustomPainter {
       for (var x = 0.0; x <= size.width; x += 6) {
         final y = size.height * base +
             amp *
-                math.sin(
-                  (x / size.width) * math.pi * (3 + layer) +
-                      (animate ? _t * math.pi * 2 * speed : 0) +
-                      layer * 1.9,
-                );
+                    math.sin(
+                      (x / size.width) * math.pi * (3 + layer) +
+                          (animate ? _t * math.pi * 2 * speed : 0) +
+                          layer * 1.9,
+                    ) +
+                amp *
+                    0.38 *
+                    math.sin(
+                      (x / size.width) * math.pi * (7 + layer * 2) -
+                          (animate ? _t * math.pi * 2 * speed * 1.7 : 0) +
+                          layer,
+                    );
         if (x == 0) {
           crest.moveTo(x, y);
         } else {
@@ -706,13 +751,19 @@ class _NightScenePainter extends CustomPainter {
       Color(0xFF9CC4EE),
       Color(0xFF6E7FD8),
     ];
-    for (var i = 0; i < 84; i++) {
+    for (var i = 0; i < 104; i++) {
       final depth = _rand(i * 5 + 1001);
       final baseX = _rand(i * 5 + 1002) * size.width;
       final baseY = horizon + 8 + depth * depth * (size.height - horizon - 16);
       final stemH = 12 + depth * 44;
+      // A breeze travelling across the field: sway phase follows x.
       final sway = animate
-          ? math.sin(_t * math.pi * 2 * 3 + i * 1.31) * (2 + depth * 5)
+          ? math.sin(
+                _t * math.pi * 2 * 3 +
+                    (baseX / size.width) * math.pi * 3 +
+                    i * 0.35,
+              ) *
+              (2 + depth * 5.5)
           : 0.0;
       final head = Offset(baseX + sway, baseY - stemH);
       // Stem.
@@ -926,13 +977,18 @@ class _NightScenePainter extends CustomPainter {
       );
     }
     // Swaying grass with glowing tips.
-    for (var i = 0; i < 90; i++) {
+    for (var i = 0; i < 120; i++) {
       final depth = _rand(i * 5 + 1401);
       final baseX = _rand(i * 5 + 1402) * size.width;
       final baseY = size.height * (0.72 + depth * 0.26);
       final bladeH = 8 + depth * 26;
       final sway = animate
-          ? math.sin(_t * math.pi * 2 * 3 + i * 1.47) * (1.5 + depth * 4)
+          ? math.sin(
+                _t * math.pi * 2 * 3 +
+                    (baseX / size.width) * math.pi * 3.4 +
+                    i * 0.3,
+              ) *
+              (1.5 + depth * 4.5)
           : 0.0;
       final tip = Offset(baseX + sway, baseY - bladeH);
       canvas.drawPath(
@@ -979,7 +1035,7 @@ class _NightScenePainter extends CustomPainter {
 
   /// Tiny drifting motes of light, like dust in moonlight.
   void _paintLightParticles(Canvas canvas, Size size) {
-    for (var i = 0; i < 34; i++) {
+    for (var i = 0; i < 58; i++) {
       final driftX = animate
           ? math.sin(_t * math.pi * 2 * 2 + i * 1.3) * 9
           : 0.0;
@@ -988,7 +1044,10 @@ class _NightScenePainter extends CustomPainter {
           : _rand(i + 600);
       final x = _rand(i + 610) * size.width + driftX;
       final y = size.height * (0.92 - rise * 0.8);
-      final alpha = (40 + 70 * _rand(i + 620)).round();
+      final twinkle = animate
+          ? 0.55 + 0.45 * math.sin(_t * math.pi * 2 * 5 + i * 2.3)
+          : 0.85;
+      final alpha = ((36 + 84 * _rand(i + 620)) * twinkle).round();
       canvas.drawCircle(
         Offset(x, y),
         1 + _rand(i + 630) * 1.8,

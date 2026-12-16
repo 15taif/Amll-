@@ -16,6 +16,10 @@ import '../theme/brand.dart';
 ///   burst softly in gold light around the word «الله» when a journey
 ///   is completed.
 ///
+/// Phase 5 enriches both: rising light motes and a breathing halo in
+/// the intro, more shards and gold dust with an elastic word entrance
+/// in the burst.
+///
 /// Both are tap-to-skip, silent, and respect reduced motion: with
 /// system animations disabled they rest on a still frame briefly and
 /// finish on their own. Each carries a semantics label for screen
@@ -111,17 +115,31 @@ class _FloatingQuranIntroState extends State<FloatingQuranIntro>
                   CustomPaint(painter: _FloatingQuranPainter(progress: p)),
                   Align(
                     alignment: const Alignment(0, 0.52),
-                    child: Text(
-                      'اكتشف الإسلام',
+                    child: Opacity(
+                      opacity: Curves.easeOutCubic.transform(
+                        ((p - 0.18) / 0.30).clamp(0.0, 1.0),
+                      ),
+                      child: Transform.translate(
+                        offset: Offset(
+                          0,
+                          18 *
+                              (1 -
+                                  Curves.easeOutCubic.transform(
+                                    ((p - 0.18) / 0.30).clamp(0.0, 1.0),
+                                  )),
+                        ),
+                        child: Text(
+                          'اكتشف الإسلام',
                       style: TextStyle(
                         fontFamily: BrandFonts.heading,
                         fontSize: 40,
                         fontWeight: FontWeight.w700,
                         height: 1.5,
                         color: Brand.cream,
-                        shadows: const [
-                          Shadow(color: Color(0xB3000000), blurRadius: 14),
-                        ],
+                          shadows: const [
+                            Shadow(color: Color(0xB3000000), blurRadius: 14),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -217,7 +235,7 @@ class _FloatingQuranPainter extends CustomPainter {
       );
     }
     // Halo behind the book.
-    final haloRadius = bookW * 0.85;
+    final haloRadius = bookW * (0.82 + 0.07 * math.sin(progress * math.pi * 2));
     canvas.drawCircle(
       bookCenter,
       haloRadius,
@@ -231,6 +249,22 @@ class _FloatingQuranPainter extends CustomPainter {
           Rect.fromCircle(center: bookCenter, radius: haloRadius),
         ),
     );
+
+    // Light motes rising from the pages toward the stars.
+    for (var i = 0; i < 42; i++) {
+      final rise = (_rand(i + 700) + progress * 0.55) % 1.0;
+      final x = bookCenter.dx +
+          (_rand(i + 710) - 0.5) * bookW * 1.15 +
+          math.sin(progress * math.pi * 4 + i * 1.9) * 8;
+      final y = bookCenter.dy - rise * size.height * 0.34;
+      canvas.drawCircle(
+        Offset(x, y),
+        1 + _rand(i + 720) * 2,
+        Paint()
+          ..color = Brand.goldLight
+              .withAlpha((150 * (1 - rise)).round().clamp(0, 255)),
+      );
+    }
 
     _paintOpenBook(canvas, bookCenter, bookW, bookH);
 
@@ -444,6 +478,8 @@ class _JourneyCompletionBurstState extends State<JourneyCompletionBurst>
             final p = _controller.value;
             final wordIn = Curves.easeOutCubic
                 .transform(((p - 0.30) / 0.35).clamp(0.0, 1.0));
+            final wordScale = Curves.easeOutBack
+                .transform(((p - 0.30) / 0.45).clamp(0.0, 1.0));
             final fadeOut = ((1 - p) / 0.16).clamp(0.0, 1.0);
             return Opacity(
               opacity: fadeOut,
@@ -469,7 +505,7 @@ class _JourneyCompletionBurstState extends State<JourneyCompletionBurst>
                     child: Opacity(
                       opacity: wordIn,
                       child: Transform.scale(
-                        scale: 0.86 + 0.14 * wordIn,
+                        scale: 0.80 + 0.20 * wordScale,
                         child: const Text(
                           'الله',
                           style: TextStyle(
@@ -569,7 +605,7 @@ class _BurstPainter extends CustomPainter {
 
     // Eight-point-star shards: gather inward, then drift outward
     // fading — a gentle burst, never an explosion.
-    const shardCount = 40;
+    const shardCount = 56;
     for (var i = 0; i < shardCount; i++) {
       final angle = (i / shardCount) * math.pi * 2 + _rand(i + 11) * 0.24;
       final ring = 0.55 + _rand(i + 21) * 0.45;
@@ -605,7 +641,7 @@ class _BurstPainter extends CustomPainter {
     }
 
     // Fine gold dust.
-    for (var i = 0; i < 36; i++) {
+    for (var i = 0; i < 54; i++) {
       final angle = _rand(i + 51) * math.pi * 2;
       final radiusFactor = (0.2 + _rand(i + 61) * 0.8) *
           (progress < 0.45 ? 1 - progress : 0.55 + burst);

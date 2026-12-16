@@ -58,19 +58,8 @@ if "android:roundIcon" not in text:
         'android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"',
         1,
     )
-# flutter_tts on Android 11+ needs the TTS service declared in <queries>
-# so the system text-to-speech engine is visible to the app.
-if "android.intent.action.TTS_SERVICE" not in text:
-    queries = (
-        "    <queries>\n"
-        "        <intent>\n"
-        '            <action android:name="android.intent.action.TTS_SERVICE" />\n'
-        "        </intent>\n"
-        "    </queries>\n"
-    )
-    text = text.replace("</manifest>", queries + "</manifest>", 1)
 manifest.write_text(text, encoding="utf-8")
-print("Display name, round icon and TTS queries set on Android.")
+print("Display name and round icon set on Android.")
 
 # Pin a safe iOS deployment target for current plugins (audioplayers).
 podfile = pathlib.Path("ios/Podfile")

@@ -8,6 +8,11 @@ import '../theme/brand.dart';
 /// appear and scenes advance — pearl beads on darkness, one amber bead,
 /// one teal bead, and a larger pulsing "current" bead with a soft halo.
 ///
+/// Phase 5: the fill is continuous, not stepped — each bead lights,
+/// grows and gains its halo in proportion to the fractional progress,
+/// so the light flows around the arc; on completion a soft ripple
+/// ring breathes out from the arc (the misbaha round-complete moment).
+///
 /// [progress] is the overall lesson progress in [0, 1]. The centre is
 /// left empty for the circular scene counter placed over it by the caller.
 class BeadArc extends StatefulWidget {
@@ -64,16 +69,17 @@ class _BeadArcState extends State<BeadArc>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: AnimatedBuilder(
+    return RepaintBoundary(
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: AnimatedBuilder(
         animation: _pulse,
         builder: (context, _) {
           // Smoothly ease the fill toward the target progress.
           return TweenAnimationBuilder<double>(
             tween: Tween<double>(end: widget.progress.clamp(0, 1)),
-            duration: const Duration(milliseconds: 650),
+            duration: const Duration(milliseconds: 850),
             curve: Curves.easeOutCubic,
             builder: (context, value, _) {
               return CustomPaint(
@@ -86,6 +92,7 @@ class _BeadArcState extends State<BeadArc>
             },
           );
         },
+        ),
       ),
     );
   }
@@ -123,16 +130,43 @@ class _BeadArcPainter extends CustomPainter {
         ..color = Brand.goldLight.withAlpha(52),
     );
 
-    final litCount = (progress * beadCount).floor();
-    final currentIndex = litCount.clamp(0, beadCount - 1);
+    final litExact = progress * beadCount;
+    final currentIndex = litExact.floor().clamp(0, beadCount - 1);
     final complete = progress >= 0.999;
+
+    // Completion ripple: a soft ring breathing outward, in time with
+    // the pulse, when the round/lesson is complete.
+    if (complete) {
+      canvas.drawCircle(
+        center,
+        radius * (1.10 + 0.10 * pulse),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = Brand.goldLight
+              .withAlpha((90 * (1 - pulse)).round().clamp(0, 255)),
+      );
+      canvas.drawCircle(
+        center,
+        radius * (0.88 + 0.05 * pulse),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Brand.goldLight
+              .withAlpha((60 * pulse).round().clamp(0, 255)),
+      );
+    }
 
     for (var i = 0; i < beadCount; i++) {
       final t = beadCount == 1 ? 0.0 : i / (beadCount - 1);
       final angle = startAngle + sweep * t;
       final pos = center + Offset(radius * math.cos(angle), radius * math.sin(angle));
       final isCurrent = !complete && i == currentIndex;
-      final isLit = complete || i < litCount;
+      // Fractional light for this bead: 0 dark, 1 fully lit, easing
+      // through the in-between as progress flows past it.
+      final litFactor =
+          complete ? 1.0 : (litExact - i).clamp(0.0, 1.0);
+      final isLit = litFactor > 0.02;
       // One amber bead and one teal bead among the pearl, as in the
       // reference; the final bead is the larger glowing "imam".
       final isAmber = i == beadCount ~/ 3;
@@ -141,7 +175,9 @@ class _BeadArcPainter extends CustomPainter {
 
       var beadRadius = size.shortestSide * 0.021;
       if (isImam) beadRadius *= 1.45;
-      if (isCurrent) beadRadius *= 1.28 + 0.12 * pulse;
+      // Beads swell gently as their light arrives.
+      beadRadius *= 0.92 + 0.14 * litFactor;
+      if (isCurrent) beadRadius *= 1.22 + 0.14 * pulse;
 
       final Color base;
       if (isAmber) {
@@ -155,8 +191,8 @@ class _BeadArcPainter extends CustomPainter {
       // Halo for lit and current beads.
       if (isLit || isCurrent) {
         final haloAlpha = isCurrent
-            ? (46 + 34 * pulse).round()
-            : (complete && isImam ? 84 : 32);
+            ? (46 + 38 * pulse).round()
+            : ((complete && isImam ? 84 : 36) * litFactor).round();
         canvas.drawCircle(
           pos,
           beadRadius * (isCurrent ? 2.6 : 2.0),
@@ -180,17 +216,23 @@ class _BeadArcPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             center: const Alignment(-0.35, -0.4),
-            colors: isLit || isCurrent
-                ? [
-                    Colors.white,
-                    base,
-                    Color.lerp(base, Brand.nightDeep, 0.45)!,
-                  ]
-                : [
-                    base.withAlpha(120),
-                    base.withAlpha(64),
-                    Brand.nightDeep.withAlpha(160),
-                  ],
+            colors: [
+              Color.lerp(
+                base.withAlpha(120),
+                Colors.white,
+                isCurrent ? 1 : litFactor,
+              )!,
+              Color.lerp(
+                base.withAlpha(64),
+                base,
+                isCurrent ? 1 : litFactor,
+              )!,
+              Color.lerp(
+                Brand.nightDeep.withAlpha(160),
+                Color.lerp(base, Brand.nightDeep, 0.45)!,
+                isCurrent ? 1 : litFactor,
+              )!,
+            ],
             stops: const [0, 0.45, 1],
           ).createShader(beadRect),
       );

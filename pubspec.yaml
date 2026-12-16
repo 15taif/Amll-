@@ -1,7 +1,7 @@
 name: discover_islam
 description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
 publish_to: "none"
-version: 0.4.0+8
+version: 0.5.0+9
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -14,10 +14,6 @@ dependencies:
     sdk: flutter
   # Calm nature sounds only (generated assets, no music). See SPEC.md.
   audioplayers: ^6.1.0
-  # Device text-to-speech for the calm Arabic voice-over. Pinned to 4.2.0:
-  # its Dart constraint (>=3.4.0 <4.0.0) is compatible with the pinned
-  # Flutter 3.24.5 (Dart 3.5) and iOS 13+; see SPEC.md.
-  flutter_tts: 4.2.0
   # Local-only progress storage (journeys, favourites, dhikr counts).
   # Pinned to 2.3.3: its constraints (Dart ^3.4.0, Flutter >=3.22.0)
   # are compatible with the pinned Flutter 3.24.5 (Dart 3.5) and

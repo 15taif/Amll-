@@ -4,6 +4,7 @@ import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
+import '../widgets/motion.dart';
 import '../widgets/verse_card.dart';
 
 /// Full answer page for one question.
@@ -49,7 +50,8 @@ class QuestionDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          AnimatedVisual(
+          FadeSlideIn(
+            child: AnimatedVisual(
             variant: question.visual,
             backdrop: switch (question.visual) {
               'moon' || 'star' => 'sky',
@@ -57,7 +59,8 @@ class QuestionDetailScreen extends StatelessWidget {
               'book' => 'underwater',
               _ => 'sea',
             },
-            height: 180,
+              height: 180,
+            ),
           ),
           const SizedBox(height: 20),
           Text(
@@ -69,15 +72,24 @@ class QuestionDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          for (final paragraph in question.body) ...[
-            Text(
-              paragraph,
-              style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
+          for (var i = 0; i < question.body.length; i++) ...[
+            FadeSlideIn(
+              index: i + 1,
+              child: Text(
+                question.body[i],
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
+              ),
             ),
             const SizedBox(height: 14),
           ],
-          for (final verse in question.verses) ...[
-            VerseCard(verse: verse, sourcesLabel: sourcesLabel),
+          for (var i = 0; i < question.verses.length; i++) ...[
+            FadeSlideIn(
+              index: i + 2,
+              child: VerseCard(
+                verse: question.verses[i],
+                sourcesLabel: sourcesLabel,
+              ),
+            ),
             const SizedBox(height: 12),
           ],
         ],

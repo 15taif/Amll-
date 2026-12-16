@@ -4,7 +4,7 @@ import '../theme/brand.dart';
 import 'stretchy_title.dart';
 
 /// A tappable list card used for questions and journeys.
-class ContentCard extends StatelessWidget {
+class ContentCard extends StatefulWidget {
   const ContentCard({
     super.key,
     required this.title,
@@ -27,8 +27,21 @@ class ContentCard extends StatelessWidget {
   final Widget? trailingAction;
 
   @override
+  State<ContentCard> createState() => _ContentCardState();
+}
+
+class _ContentCardState extends State<ContentCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final title = widget.title;
+    final subtitle = widget.subtitle;
+    final onTap = widget.onTap;
+    final icon = widget.icon;
+    final progress = widget.progress;
+    final trailingAction = widget.trailingAction;
     // The card title stretches elastically while pressed (Marco's
     // request); navigation waits a beat so the stretch is visible,
     // unless reduced motion is on. Tapping anywhere else on the card
@@ -42,7 +55,12 @@ class ContentCard extends StatelessWidget {
       }
     }
 
-    return Card(
+    // Gentle press compression (phase 5), paint-time only.
+    return AnimatedScale(
+      scale: _pressed && !reducedMotion ? 0.978 : 1,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      child: Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -51,6 +69,9 @@ class ContentCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: open,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: Container(
@@ -94,12 +115,18 @@ class ContentCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: progress!.clamp(0, 1),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(end: progress!.clamp(0, 1)),
+                          duration: const Duration(milliseconds: 800),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, _) =>
+                              LinearProgressIndicator(
+                            value: value,
                           minHeight: 3,
                           color: Brand.gold,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
+                            backgroundColor:
+                                theme.colorScheme.surfaceContainerHighest,
+                          ),
                         ),
                       ),
                     ],
@@ -117,6 +144,7 @@ class ContentCard extends StatelessWidget {
                 ],
               ),
         ),
+      ),
       ),
     );
   }

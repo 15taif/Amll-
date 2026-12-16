@@ -75,8 +75,6 @@ class UiStrings {
     required this.tapToReveal,
     required this.soundOn,
     required this.soundOff,
-    required this.narrationOn,
-    required this.narrationOff,
     required this.playLesson,
     required this.pauseLesson,
     required this.replayScene,
@@ -133,8 +131,6 @@ class UiStrings {
       tapToReveal: pick('tapToReveal', 'المس البطاقة لتكشف الإجابة'),
       soundOn: pick('soundOn', 'تشغيل الصوت الهادئ'),
       soundOff: pick('soundOff', 'كتم الصوت'),
-      narrationOn: pick('narrationOn', 'تشغيل التعليق الصوتي'),
-      narrationOff: pick('narrationOff', 'إيقاف التعليق الصوتي'),
       playLesson: pick('playLesson', 'تشغيل الدرس كفيديو'),
       pauseLesson: pick('pauseLesson', 'إيقاف مؤقت'),
       replayScene: pick('replayScene', 'إعادة المشهد'),
@@ -185,8 +181,6 @@ class UiStrings {
   final String tapToReveal;
   final String soundOn;
   final String soundOff;
-  final String narrationOn;
-  final String narrationOff;
   final String playLesson;
   final String pauseLesson;
   final String replayScene;

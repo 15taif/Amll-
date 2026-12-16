@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
 class GlossaryScreen extends StatelessWidget {
@@ -22,8 +23,10 @@ class GlossaryScreen extends StatelessWidget {
               ),
         ),
         const SizedBox(height: 16),
-        for (final term in content.glossary) ...[
-          Card(
+        for (var i = 0; i < content.glossary.length; i++) ...[
+          FadeSlideIn(
+            index: i,
+            child: Card(
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -39,7 +42,7 @@ class GlossaryScreen extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        term.term,
+                        content.glossary[i].term,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: theme.colorScheme.primary,
@@ -47,7 +50,7 @@ class GlossaryScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        term.transliteration,
+                        content.glossary[i].transliteration,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -56,11 +59,12 @@ class GlossaryScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    term.definition,
+                    content.glossary[i].definition,
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
                   ),
                 ],
               ),
+            ),
             ),
           ),
           const SizedBox(height: 10),

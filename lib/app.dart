@@ -219,7 +219,25 @@ class _AppShellState extends State<_AppShell> {
 
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(index: _index, children: pages),
+        // Pages crossfade with a slight settle on tab change while
+        // IndexedStack keeps each page's state and scroll position.
+        child: IndexedStack(
+          index: _index,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              AnimatedOpacity(
+                opacity: i == _index ? 1 : 0,
+                duration: const Duration(milliseconds: 380),
+                curve: Curves.easeOutCubic,
+                child: AnimatedScale(
+                  scale: i == _index ? 1 : 0.992,
+                  duration: const Duration(milliseconds: 380),
+                  curve: Curves.easeOutCubic,
+                  child: pages[i],
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

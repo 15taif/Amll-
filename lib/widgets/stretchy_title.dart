@@ -1,14 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
 /// A title that stretches elastically while pressed, as Marco asked:
 /// «الخطوط في العناوين تكون تتفاعل مع الضغط مثلا تتمدد».
 ///
-/// Pressing scales the text horizontally (up to [stretch], ~1.15) with
+/// Pressing scales the text horizontally (up to [stretch], ~1.18) with
 /// a slight vertical squash; releasing lets it spring back with a
-/// gentle elastic overshoot. The stretch is a paint-time transform
+/// real spring simulation (phase 5) — a lively overshoot and settle
+/// that feels like elastic type. The stretch is a paint-time transform
 /// only — layout never moves, and no letter-spacing is applied
 /// because letter-spacing would disconnect Arabic letterforms.
 ///
@@ -32,7 +34,7 @@ class StretchyTitle extends StatefulWidget {
     this.overflow,
     this.onTap,
     this.tapDelay = Duration.zero,
-    this.stretch = 1.15,
+    this.stretch = 1.18,
     this.alignment = Alignment.center,
     this.haptic = true,
   });
@@ -68,9 +70,9 @@ class StretchyTitle extends StatefulWidget {
 
 class _StretchyTitleState extends State<StretchyTitle>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+  // Unbounded so the spring can overshoot past rest on release.
+  late final AnimationController _controller = AnimationController.unbounded(
     vsync: this,
-    duration: const Duration(milliseconds: 520),
   );
   Timer? _tapTimer;
   bool _pressed = false;
@@ -88,21 +90,28 @@ class _StretchyTitleState extends State<StretchyTitle>
     if (_reducedMotion) return;
     _pressed = true;
     if (widget.haptic) HapticFeedback.selectionClick();
-    _controller.animateTo(
-      1,
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOutCubic,
+    // Snappy spring into the stretch.
+    _controller.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 320, damping: 20),
+        _controller.value,
+        1,
+        _controller.velocity,
+      ),
     );
   }
 
   void _pressEnd({required bool completed}) {
     if (!_reducedMotion && _pressed) {
       _pressed = false;
-      // Spring back with a calm elastic overshoot past rest.
-      _controller.animateBack(
-        0,
-        duration: const Duration(milliseconds: 520),
-        curve: Curves.elasticOut,
+      // Spring back with a lively overshoot past rest, then settle.
+      _controller.animateWith(
+        SpringSimulation(
+          const SpringDescription(mass: 1, stiffness: 170, damping: 11),
+          _controller.value,
+          0,
+          _controller.velocity,
+        ),
       );
     }
     if (!completed || widget.onTap == null) return;
@@ -123,7 +132,7 @@ class _StretchyTitleState extends State<StretchyTitle>
       builder: (context, child) {
         final t = _controller.value;
         final scaleX = 1 + (widget.stretch - 1) * t;
-        final scaleY = 1 - 0.035 * t;
+        final scaleY = 1 - 0.045 * t;
         return Transform(
           alignment: widget.alignment,
           transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),

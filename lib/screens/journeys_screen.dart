@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../widgets/content_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import 'lesson_player_screen.dart';
 
@@ -29,20 +30,25 @@ class JourneysScreen extends StatelessWidget {
           valueListenable: ProgressService.instance.revision,
           builder: (context, _, __) => Column(
             children: [
-              for (final journey in content.journeys) ...[
-                ContentCard(
-                  title: journey.title,
-                  subtitle: _subtitle(journey),
-                  icon: Icons.route_outlined,
-                  progress: _progress(journey),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            LessonPlayerScreen(journey: journey, ui: ui),
-                      ),
-                    );
-                  },
+              for (var i = 0; i < content.journeys.length; i++) ...[
+                FadeSlideIn(
+                  index: i,
+                  child: ContentCard(
+                    title: content.journeys[i].title,
+                    subtitle: _subtitle(content.journeys[i]),
+                    icon: Icons.route_outlined,
+                    progress: _progress(content.journeys[i]),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        SmoothPageRoute<void>(
+                          builder: (_) => LessonPlayerScreen(
+                            journey: content.journeys[i],
+                            ui: ui,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const SizedBox(height: 10),
               ],
