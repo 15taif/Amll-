@@ -37,7 +37,7 @@ class _BeadArcState extends State<BeadArc>
     super.initState();
     _pulse = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 3600),
     );
     if (widget.animate) {
       _pulse.repeat(reverse: true);
@@ -73,7 +73,7 @@ class _BeadArcState extends State<BeadArc>
           // Smoothly ease the fill toward the target progress.
           return TweenAnimationBuilder<double>(
             tween: Tween<double>(end: widget.progress.clamp(0, 1)),
-            duration: const Duration(milliseconds: 450),
+            duration: const Duration(milliseconds: 650),
             curve: Curves.easeOutCubic,
             builder: (context, value, _) {
               return CustomPaint(
@@ -141,7 +141,7 @@ class _BeadArcPainter extends CustomPainter {
 
       var beadRadius = size.shortestSide * 0.021;
       if (isImam) beadRadius *= 1.45;
-      if (isCurrent) beadRadius *= 1.35 + 0.22 * pulse;
+      if (isCurrent) beadRadius *= 1.28 + 0.12 * pulse;
 
       final Color base;
       if (isAmber) {
@@ -155,8 +155,8 @@ class _BeadArcPainter extends CustomPainter {
       // Halo for lit and current beads.
       if (isLit || isCurrent) {
         final haloAlpha = isCurrent
-            ? (70 + 60 * pulse).round()
-            : (complete && isImam ? 110 : 42);
+            ? (46 + 34 * pulse).round()
+            : (complete && isImam ? 84 : 32);
         canvas.drawCircle(
           pos,
           beadRadius * (isCurrent ? 2.6 : 2.0),

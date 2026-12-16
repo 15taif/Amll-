@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'models/content.dart';
+import 'screens/adhkar_screen.dart';
 import 'screens/faq_screen.dart';
 import 'screens/glossary_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/journeys_screen.dart';
 import 'screens/learn_more_screen.dart';
 import 'services/content_loader.dart';
+import 'services/progress_service.dart';
 import 'theme/brand.dart';
 
 class DiscoverIslamApp extends StatelessWidget {
@@ -103,7 +105,12 @@ class _ContentGateState extends State<_ContentGate> {
   @override
   void initState() {
     super.initState();
-    _contentFuture = ContentLoader.load('ar');
+    _contentFuture = () async {
+      // Local progress (journeys, favourites, dhikr counts) loads with
+      // the content; it never leaves the device.
+      await ProgressService.instance.init();
+      return ContentLoader.load('ar');
+    }();
   }
 
   @override
@@ -157,9 +164,11 @@ class _AppShellState extends State<_AppShell> {
     final pages = <Widget>[
       HomeScreen(
         content: content,
-        onOpenLearnMore: () => setState(() => _index = 4),
+        onOpenAdhkar: () => setState(() => _index = 2),
+        onOpenLearnMore: () => setState(() => _index = 5),
       ),
       JourneysScreen(content: content),
+      AdhkarScreen(content: content),
       FaqScreen(content: content),
       GlossaryScreen(content: content),
       LearnMoreScreen(content: content),
@@ -182,6 +191,11 @@ class _AppShellState extends State<_AppShell> {
             icon: const Icon(Icons.route_outlined),
             selectedIcon: const Icon(Icons.route),
             label: ui.navJourneys,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.blur_circular_outlined),
+            selectedIcon: const Icon(Icons.blur_circular),
+            label: ui.navAdhkar,
           ),
           NavigationDestination(
             icon: const Icon(Icons.help_outline),

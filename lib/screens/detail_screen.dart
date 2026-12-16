@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../services/progress_service.dart';
+import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/verse_card.dart';
 
@@ -10,16 +12,40 @@ class QuestionDetailScreen extends StatelessWidget {
     super.key,
     required this.question,
     required this.sourcesLabel,
+    this.favouriteLabel = '',
+    this.unfavouriteLabel = '',
   });
 
   final Question question;
   final String sourcesLabel;
+  final String favouriteLabel;
+  final String unfavouriteLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(question.title)),
+      appBar: AppBar(
+        title: Text(question.title),
+        actions: [
+          ValueListenableBuilder<int>(
+            valueListenable: ProgressService.instance.revision,
+            builder: (context, _, __) {
+              final favourite =
+                  ProgressService.instance.isFavourite(question.id);
+              return IconButton(
+                icon: Icon(
+                  favourite ? Icons.star : Icons.star_outline,
+                  color: Brand.goldDark,
+                ),
+                tooltip: favourite ? unfavouriteLabel : favouriteLabel,
+                onPressed: () =>
+                    ProgressService.instance.toggleFavourite(question.id),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

@@ -12,7 +12,7 @@
 
 - اللغة: العربية أولاً (RTL). ملفا `en.json` و`ru.json` هيكل TODO فارغ بانتظار ترجمة ومراجعة، ثم تُضاف لغات أخرى بنفس الطريقة.
 - الاسم «اكتشف الإسلام | Discover Islam» مقترح وغير معتمد نهائياً.
-- الإصدار 0.2.0: أيقونة مصممة (نجمة ثمانية ذهبية على أخضر مزرقّ) وهوية بصرية موحدة، تعليق صوتي بنطق الجهاز، 5 رحلات (24 مشهداً)، 12 سؤالاً، 20 مصطلحاً. اللغات مؤجلة لما بعد الانتهاء من العربية.
+- الإصدار 0.3.0: كل ما في 0.2.0 (أيقونة وهوية، تعليق صوتي بنطق الجهاز) + قسم «أذكار ومسبحة» مضيء بنفس الأسلوب الليلي (6 أذكار موثقة المصدر، قوس خرز يمتلئ باللمس، عدّاد دائري، هدف 33/100/مفتوح، اهتزاز عند إكمال الجولة، وعدد اليوم محفوظ محلياً)، وحفظ تقدم محلي دون حسابات أو سيرفر (الرحلات المكتملة وآخر موضع وزر «أكمل من حيث توقفت» والمفضلة من الأسئلة)، ورحلة جديدة «محمد ﷺ: رحمة للعالمين»، فصار المجموع 6 رحلات (29 مشهداً)، 14 سؤالاً، 22 مصطلحاً. اللغات مؤجلة لما بعد الانتهاء من العربية.
 - المستودع المقترح: `discover-islam` (عام). معرّف الحزمة المؤقت: `com.discoverislam.discoverIslam` (iOS) — راجعه قبل التوقيع/التوزيع، لأن شهادتك وأداة التوقيع قد تتطلب معرّفاً معيناً.
 
 ## البناء عبر GitHub Actions
@@ -44,7 +44,8 @@ flutter analyze && flutter test
 
 ## المحتوى والصوت
 
-- المحتوى: `assets/content/ar.json` (واجهة + أسئلة + رحلات بمشاهد + مصطلحات). إضافة لغة = ملف JSON جديد بنفس البنية بعد الترجمة والمراجعة، ثم تسجيلها في الكود (انظر SPEC.md).
+- المحتوى: `assets/content/ar.json` (واجهة + أسئلة + رحلات بمشاهد + أذكار + مصطلحات).
+- حفظ التقدم: محلي فقط عبر `shared_preferences` 2.3.3 (مثبّت الإصدار لتوافقه مع Flutter 3.24.5 وiOS 13+)، ولا يغادر أي بيان جهاز المستخدم. إضافة لغة = ملف JSON جديد بنفس البنية بعد الترجمة والمراجعة، ثم تسجيلها في الكود (انظر SPEC.md).
 - الصوت: `assets/audio/*.wav` مولّدة بسكربت `scripts/generate_audio.py` بأدوات Python القياسية فقط (ضجيج مُرشّح يشبه المطر/الهواء + نقرة ناعمة)، فلا حقوق نشر عليها. إعادة توليدها: `python3 scripts/generate_audio.py`.
 - التعليق الصوتي: نطق الجهاز عبر `flutter_tts` 4.2.0 (مثبّت الإصدار لتوافقه مع Flutter 3.24.5 وiOS 13+). جودة الصوت والصوت العربي المتاح يعتمدان على جهاز المستخدم، وقد لا يوجد صوت عربي في بعض أجهزة أندرويد فيبقى صامتاً دون أن يتعطل الدرس. التسجيل البشري مرحلة لاحقة.
 - الأيقونة: مولّدة بسكربت `scripts/generate_icon.py` (Python قياسي فقط، بلا PIL) داخل مجلدي المنصات في CI، فلا أصول ثنائية في المستودع. معاينة محلية: `python3 scripts/generate_icon.py --preview-dir /tmp/icon-preview`.
@@ -53,6 +54,6 @@ flutter analyze && flutter test
 
 ## English summary
 
-**Discover Islam** is an offline Flutter app introducing Islam to non-Muslims: calm tone, no debate or pressure, no music, no depictions of prophets, and every religious statement sourced from the Qur'an (surah and ayah). Lessons feel like a calm full-screen video: continuously animated code-drawn scenes (sky, drifting sun/crescent, eight-point-star lattice, dunes, mosque silhouette, a simple faceless figure) with slow camera movement, word-by-word kinetic typography, optional auto-play synced with an Arabic device-TTS voice-over, in-scene interactions (tap-to-reveal, multiple-choice quiz, reflective counter), and optional calm nature sounds (locally generated, off by default, ducked under narration). Version 0.2.0 adds a designed gold-on-teal eight-point-star icon (generated in CI from a text script), 5 journeys / 24 scenes, 12 questions and 20 glossary terms; extra languages come after Arabic is finished.
+**Discover Islam** is an offline Flutter app introducing Islam to non-Muslims: calm tone, no debate or pressure, no music, no depictions of prophets, and every religious statement sourced from the Qur'an (surah and ayah). Lessons feel like a calm full-screen video: continuously animated code-drawn scenes (sky, drifting sun/crescent, eight-point-star lattice, dunes, mosque silhouette, a simple faceless figure) with slow camera movement, word-by-word kinetic typography, optional auto-play synced with an Arabic device-TTS voice-over, in-scene interactions (tap-to-reveal, multiple-choice quiz, reflective counter), and optional calm nature sounds (locally generated, off by default, ducked under narration). Version 0.3.0 adds a glowing «Adhkar & Misbaha» section in the same dark luminous style (6 sourced adhkar, bead arc filling tap by tap, circular counter, 33/100/open targets, haptic on round completion, today's count saved locally), local-only progress saving with no accounts or server (completed journeys, last position with a continue button, favourite questions), and a new journey «Muhammad ﷺ: A Mercy to the Worlds» — 6 journeys / 29 scenes, 14 questions and 22 glossary terms in total; extra languages come after Arabic is finished.
 
 Arabic (RTL) ships first; `en.json`/`ru.json` are empty TODO structures awaiting reviewed translations. CI (`.github/workflows/build.yml`, Flutter 3.24.5 pinned) builds an **unsigned IPA** on macOS for you to sign with your own certificate, and a **debug APK** on Ubuntu for testing. Content is a first draft and needs scholarly review before any public release.

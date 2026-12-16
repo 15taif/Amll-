@@ -1,0 +1,554 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../models/content.dart';
+import '../services/progress_service.dart';
+import '../theme/brand.dart';
+import '../widgets/animated_visual.dart';
+import '../widgets/bead_arc.dart';
+
+/// «أذكار ومسبحة»: a calm glowing misbaha in the same dark luminous
+/// spirit as the lesson scenes — night-sea backdrop, large elegant dhikr
+/// text at the top with its sourced virtue in small type, a pearl bead
+/// arc filling bead by bead with every tap anywhere on the screen, and a
+/// simple circular counter in the middle. Few elements, soft light.
+///
+/// Counts for today, the selected dhikr and the target are saved locally
+/// only (see ProgressService). A gentle haptic marks each completed
+/// round. No music, no sound at all here.
+class AdhkarScreen extends StatefulWidget {
+  const AdhkarScreen({super.key, required this.content});
+
+  final AppContent content;
+
+  @override
+  State<AdhkarScreen> createState() => _AdhkarScreenState();
+}
+
+class _AdhkarScreenState extends State<AdhkarScreen> {
+  final ProgressService _progress = ProgressService.instance;
+  int _count = 0;
+  int _rounds = 0;
+
+  List<DhikrItem> get _adhkar => widget.content.adhkar;
+
+  DhikrItem get _dhikr {
+    final selectedId = _progress.selectedDhikrId;
+    for (final item in _adhkar) {
+      if (item.id == selectedId) return item;
+    }
+    return _adhkar.first;
+  }
+
+  int get _target => _progress.dhikrTarget;
+
+  double get _arcProgress {
+    if (_target > 0) return (_count / _target).clamp(0, 1);
+    // Open-ended: the arc fills over each 33, like a real misbaha loop.
+    return ((_count % 33) / 33).clamp(0, 1);
+  }
+
+  bool get _roundComplete => _target > 0 && _count >= _target;
+
+  void _tap() {
+    if (_roundComplete) {
+      // First tap after a completed round starts the next round.
+      setState(() {
+        _rounds++;
+        _count = 0;
+      });
+    }
+    setState(() => _count++);
+    _progress.incrementDhikr(_dhikr.id);
+    if (_roundComplete || (_target == 0 && _count % 33 == 0)) {
+      HapticFeedback.mediumImpact();
+    }
+  }
+
+  void _reset() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _count = 0;
+      _rounds = 0;
+    });
+  }
+
+  void _selectDhikr(DhikrItem item) {
+    _progress.selectDhikr(item.id);
+    setState(() {
+      _count = 0;
+      _rounds = 0;
+    });
+  }
+
+  void _setTarget(int target) {
+    _progress.setDhikrTarget(target);
+    setState(() {
+      _count = 0;
+      _rounds = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = widget.content.ui;
+    if (_adhkar.isEmpty) {
+      return Scaffold(
+        backgroundColor: Brand.nightDeep,
+        body: Center(
+          child: Text(
+            ui.adhkarTitle,
+            style: const TextStyle(color: Brand.cream),
+          ),
+        ),
+      );
+    }
+    final animate = !MediaQuery.of(context).disableAnimations;
+    final theme = Theme.of(context);
+    const textShadow = [Shadow(color: Color(0xB3000000), blurRadius: 12)];
+    final dhikr = _dhikr;
+    final arcSize =
+        (MediaQuery.of(context).size.width * 0.72).clamp(240.0, 320.0);
+
+    return Scaffold(
+      backgroundColor: Brand.nightDeep,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedVisual(
+            variant: 'waves',
+            backdrop: 'sea',
+            fill: true,
+            animate: animate,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0x66030D18),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Color(0x99030D18),
+                ],
+                stops: [0, 0.2, 0.7, 1],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                  child: Text(
+                    ui.adhkarTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: Brand.cream.withAlpha(200),
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                      shadows: textShadow,
+                    ),
+                  ),
+                ),
+                // Tap anywhere in the main area to count.
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: '${ui.tapToCount}. ${dhikr.text}. $_count',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _tap,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(28, 18, 28, 8),
+                        child: Column(
+                          children: [
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 600),
+                              switchInCurve: Curves.easeOutCubic,
+                              child: Text(
+                                dhikr.text,
+                                key: ValueKey<String>(dhikr.id),
+                                textAlign: TextAlign.center,
+                                style:
+                                    theme.textTheme.displaySmall?.copyWith(
+                                  color: Brand.cream,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.7,
+                                  shadows: textShadow,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              width: 44,
+                              height: 1.4,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Brand.gold.withAlpha(0),
+                                    Brand.goldLight.withAlpha(200),
+                                    Brand.gold.withAlpha(0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              dhikr.virtue,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Brand.cream.withAlpha(210),
+                                height: 1.9,
+                                shadows: textShadow,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              dhikr.source,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Brand.goldLight.withAlpha(200),
+                                letterSpacing: 0.4,
+                                shadows: textShadow,
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            SizedBox(
+                              width: arcSize,
+                              height: arcSize,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  BeadArc(
+                                    progress: _arcProgress,
+                                    animate: animate,
+                                    size: arcSize,
+                                  ),
+                                  _CircularCounter(
+                                    count: _count,
+                                    target: _target,
+                                    complete: _roundComplete,
+                                    size: arcSize * 0.46,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              ui.tapToCount,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Brand.cream.withAlpha(150),
+                                shadows: textShadow,
+                              ),
+                            ),
+                            if (ui.adhkarNote.isNotEmpty) ...[
+                              const SizedBox(height: 14),
+                              Text(
+                                ui.adhkarNote,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Brand.cream.withAlpha(140),
+                                  height: 1.9,
+                                  shadows: textShadow,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                _bottomInfo(ui),
+                _controls(context, ui),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomInfo(UiStrings ui) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _progress.revision,
+      builder: (context, _, __) {
+        final today = _progress.dhikrCountToday(_dhikr.id);
+        final parts = <String>[
+          '${ui.todayCount}: $today',
+          if (_rounds > 0) '${ui.roundsLabel}: $_rounds',
+        ];
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+          child: Text(
+            parts.join('  •  '),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Brand.cream.withAlpha(160),
+              fontSize: 12.5,
+              letterSpacing: 0.6,
+              shadows: const [
+                Shadow(color: Color(0xAA000000), blurRadius: 6),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _controls(BuildContext context, UiStrings ui) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _glassButton(
+            icon: Icons.refresh,
+            label: ui.resetCount,
+            onPressed: _reset,
+          ),
+          const SizedBox(width: 10),
+          _glassButton(
+            icon: Icons.list_alt_outlined,
+            label: ui.chooseDhikr,
+            onPressed: () => _showDhikrPicker(context, ui),
+          ),
+          const SizedBox(width: 10),
+          _glassButton(
+            icon: Icons.flag_outlined,
+            label:
+                '${ui.targetLabel}: ${_target == 0 ? ui.openEnded : _target}',
+            onPressed: () => _showTargetPicker(context, ui),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glassButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return Material(
+      color: const Color(0x59030D18),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Brand.goldLight.withAlpha(90)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: Brand.goldLight),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Brand.cream,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDhikrPicker(BuildContext context, UiStrings ui) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Brand.night,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ui.chooseDhikr,
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                        color: Brand.cream,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 10),
+                for (final item in _adhkar)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      item.text,
+                      style: TextStyle(
+                        color: Brand.cream,
+                        fontWeight: item.id == _dhikr.id
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                        height: 1.6,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${ui.todayCount}: ${_progress.dhikrCountToday(item.id)}',
+                      style: TextStyle(color: Brand.cream.withAlpha(150)),
+                    ),
+                    trailing: item.id == _dhikr.id
+                        ? const Icon(Icons.check_circle, color: Brand.goldLight)
+                        : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _selectDhikr(item);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showTargetPicker(BuildContext context, UiStrings ui) {
+    final options = <(int, String)>[
+      (33, '33'),
+      (100, '100'),
+      (0, ui.openEnded),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Brand.night,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ui.targetLabel,
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                        color: Brand.cream,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final (value, label) in options) ...[
+                      ChoiceChip(
+                        label: Text(label),
+                        selected: _target == value,
+                        onSelected: (_) {
+                          Navigator.of(sheetContext).pop();
+                          _setTarget(value);
+                        },
+                        labelStyle: TextStyle(
+                          color: _target == value
+                              ? Brand.tealDark
+                              : Brand.cream,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        selectedColor: Brand.gold,
+                        backgroundColor: const Color(0x59030D18),
+                        side: BorderSide(
+                          color: Brand.goldLight.withAlpha(90),
+                        ),
+                        showCheckmark: false,
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Simple circular counter at the centre of the bead arc.
+class _CircularCounter extends StatelessWidget {
+  const _CircularCounter({
+    required this.count,
+    required this.target,
+    required this.complete,
+    required this.size,
+  });
+
+  final int count;
+  final int target;
+  final bool complete;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final progress =
+        target > 0 ? (count / target).clamp(0.0, 1.0) : (count % 33) / 33;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: progress),
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => CircularProgressIndicator(
+              value: value,
+              strokeWidth: 2.4,
+              color: Brand.goldLight.withAlpha(complete ? 255 : 230),
+              backgroundColor: Brand.cream.withAlpha(36),
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  complete ? '✓' : '$count',
+                  key: ValueKey<String>(complete ? 'done' : '$count'),
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: complete ? Brand.goldLight : Brand.cream,
+                    fontWeight: FontWeight.w800,
+                    height: 1.1,
+                    shadows: const [
+                      Shadow(color: Color(0xB3000000), blurRadius: 10),
+                    ],
+                  ),
+                ),
+              ),
+              if (target > 0)
+                Text(
+                  '/ $target',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Brand.cream.withAlpha(170),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

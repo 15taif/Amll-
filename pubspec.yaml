@@ -1,7 +1,7 @@
 name: discover_islam
 description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -18,6 +18,11 @@ dependencies:
   # its Dart constraint (>=3.4.0 <4.0.0) is compatible with the pinned
   # Flutter 3.24.5 (Dart 3.5) and iOS 13+; see SPEC.md.
   flutter_tts: 4.2.0
+  # Local-only progress storage (journeys, favourites, dhikr counts).
+  # Pinned to 2.3.3: its constraints (Dart ^3.4.0, Flutter >=3.22.0)
+  # are compatible with the pinned Flutter 3.24.5 (Dart 3.5) and
+  # iOS 13+; see SPEC.md.
+  shared_preferences: 2.3.3
 
 dev_dependencies:
   flutter_test:

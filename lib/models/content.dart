@@ -12,6 +12,7 @@ class AppContent {
     required this.ui,
     required this.questions,
     required this.journeys,
+    required this.adhkar,
     required this.glossary,
     required this.learnMore,
   });
@@ -27,6 +28,9 @@ class AppContent {
       journeys: _asMapList(json['journeys'])
           .map(Journey.fromJson)
           .toList(growable: false),
+      adhkar: _asMapList(json['adhkar'])
+          .map(DhikrItem.fromJson)
+          .toList(growable: false),
       glossary: _asMapList(json['glossary'])
           .map(GlossaryTerm.fromJson)
           .toList(growable: false),
@@ -41,6 +45,7 @@ class AppContent {
   final UiStrings ui;
   final List<Question> questions;
   final List<Journey> journeys;
+  final List<DhikrItem> adhkar;
   final List<GlossaryTerm> glossary;
   final LearnMore learnMore;
 }
@@ -78,6 +83,24 @@ class UiStrings {
     required this.motionOn,
     required this.motionOff,
     required this.showFullText,
+    required this.navAdhkar,
+    required this.adhkarTitle,
+    required this.adhkarSubtitle,
+    required this.adhkarNote,
+    required this.tapToCount,
+    required this.chooseDhikr,
+    required this.resetCount,
+    required this.targetLabel,
+    required this.openEnded,
+    required this.todayCount,
+    required this.roundsLabel,
+    required this.continueJourney,
+    required this.completedLabel,
+    required this.yourProgress,
+    required this.sceneOf,
+    required this.favouriteLabel,
+    required this.addFavourite,
+    required this.removeFavourite,
   });
 
   factory UiStrings.fromJson(Map<String, dynamic> json) {
@@ -118,6 +141,24 @@ class UiStrings {
       motionOn: pick('motionOn', 'تشغيل الحركة'),
       motionOff: pick('motionOff', 'تقليل الحركة'),
       showFullText: pick('showFullText', 'إظهار النص كاملاً'),
+      navAdhkar: pick('navAdhkar', 'أذكار'),
+      adhkarTitle: pick('adhkarTitle', 'أذكار ومسبحة'),
+      adhkarSubtitle: pick('adhkarSubtitle', 'اذكر الله بهدوء، خرزة خرزة'),
+      adhkarNote: pick('adhkarNote', ''),
+      tapToCount: pick('tapToCount', 'المس الشاشة للعدّ'),
+      chooseDhikr: pick('chooseDhikr', 'اختر الذكر'),
+      resetCount: pick('resetCount', 'تصفير'),
+      targetLabel: pick('targetLabel', 'العدد'),
+      openEnded: pick('openEnded', 'مفتوح'),
+      todayCount: pick('todayCount', 'عدد اليوم'),
+      roundsLabel: pick('roundsLabel', 'جولات'),
+      continueJourney: pick('continueJourney', 'أكمل من حيث توقفت'),
+      completedLabel: pick('completedLabel', 'مكتملة ✓'),
+      yourProgress: pick('yourProgress', 'تقدمك'),
+      sceneOf: pick('sceneOf', 'المشهد'),
+      favouriteLabel: pick('favouriteLabel', 'المفضلة'),
+      addFavourite: pick('addFavourite', 'أضف إلى المفضلة'),
+      removeFavourite: pick('removeFavourite', 'أزل من المفضلة'),
     );
   }
 
@@ -152,6 +193,24 @@ class UiStrings {
   final String motionOn;
   final String motionOff;
   final String showFullText;
+  final String navAdhkar;
+  final String adhkarTitle;
+  final String adhkarSubtitle;
+  final String adhkarNote;
+  final String tapToCount;
+  final String chooseDhikr;
+  final String resetCount;
+  final String targetLabel;
+  final String openEnded;
+  final String todayCount;
+  final String roundsLabel;
+  final String continueJourney;
+  final String completedLabel;
+  final String yourProgress;
+  final String sceneOf;
+  final String favouriteLabel;
+  final String addFavourite;
+  final String removeFavourite;
 }
 
 class Verse {
@@ -322,6 +381,32 @@ class Interaction {
   final String feedbackWrong;
   final int target;
   final String doneText;
+}
+
+/// One remembrance (dhikr) in the glowing misbaha section. [virtue] is a
+/// short, sourced note and [source] its reference (Qur'an surah/ayah or a
+/// well-known hadith collection) — never an invented text or grading.
+class DhikrItem {
+  const DhikrItem({
+    required this.id,
+    required this.text,
+    required this.virtue,
+    required this.source,
+  });
+
+  factory DhikrItem.fromJson(Map<String, dynamic> json) {
+    return DhikrItem(
+      id: json['id'] as String? ?? '',
+      text: json['text'] as String? ?? '',
+      virtue: json['virtue'] as String? ?? '',
+      source: json['source'] as String? ?? '',
+    );
+  }
+
+  final String id;
+  final String text;
+  final String virtue;
+  final String source;
 }
 
 class GlossaryTerm {

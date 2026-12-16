@@ -10,12 +10,20 @@ class ContentCard extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.icon = Icons.help_outline,
+    this.progress,
+    this.trailingAction,
   });
 
   final String title;
   final String subtitle;
   final VoidCallback onTap;
   final IconData icon;
+
+  /// Optional quiet progress in [0, 1], shown as a thin gold line.
+  final double? progress;
+
+  /// Optional small action (e.g. favourite star) before the chevron.
+  final Widget? trailingAction;
 
   @override
   Widget build(BuildContext context) {
@@ -49,17 +57,45 @@ class ContentCard extends StatelessWidget {
             height: 1.5,
           ),
         ),
-        subtitle: subtitle.isEmpty
+        subtitle: subtitle.isEmpty && progress == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style:
+                            theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                      ),
+                    if (progress != null) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: progress!.clamp(0, 1),
+                          minHeight: 3,
+                          color: Brand.gold,
+                          backgroundColor:
+                              theme.colorScheme.surfaceContainerHighest,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
         // In RTL this chevron points to the left (forward direction).
-        trailing: const Icon(Icons.chevron_right, color: Brand.goldDark),
+        trailing: trailingAction == null
+            ? const Icon(Icons.chevron_right, color: Brand.goldDark)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  trailingAction!,
+                  const Icon(Icons.chevron_right, color: Brand.goldDark),
+                ],
+              ),
         onTap: onTap,
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/content_card.dart';
@@ -11,10 +12,12 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.content,
+    required this.onOpenAdhkar,
     required this.onOpenLearnMore,
   });
 
   final AppContent content;
+  final VoidCallback onOpenAdhkar;
   final VoidCallback onOpenLearnMore;
 
   @override
@@ -114,6 +117,10 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+        ValueListenableBuilder<int>(
+          valueListenable: ProgressService.instance.revision,
+          builder: (context, _, __) => _continueCard(context),
+        ),
         const SizedBox(height: 28),
         _SectionTitle(title: ui.startFromQuestion),
         const SizedBox(height: 12),
@@ -128,17 +135,39 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 18),
         _SectionTitle(title: ui.shortJourneys),
         const SizedBox(height: 12),
-        for (final journey in content.journeys) ...[
-          ContentCard(
-            title: journey.title,
-            subtitle:
-                '${journey.subtitle}\n${journey.minutes} ${ui.minutesRead}',
-            icon: Icons.route_outlined,
-            onTap: () => _openJourney(context, journey),
+        ValueListenableBuilder<int>(
+          valueListenable: ProgressService.instance.revision,
+          builder: (context, _, __) => Column(
+            children: [
+              for (final journey in content.journeys) ...[
+                ContentCard(
+                  title: journey.title,
+                  subtitle: _journeySubtitle(journey),
+                  icon: Icons.route_outlined,
+                  progress: _journeyProgress(journey),
+                  onTap: () => _openJourney(context, journey),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ],
           ),
-          const SizedBox(height: 10),
-        ],
+        ),
         const SizedBox(height: 18),
+        ValueListenableBuilder<int>(
+          valueListenable: ProgressService.instance.revision,
+          builder: (context, _, __) {
+            final today = ProgressService.instance.dhikrTotalToday;
+            return ContentCard(
+              title: ui.adhkarTitle,
+              subtitle: today > 0
+                  ? '${ui.adhkarSubtitle}\n${ui.todayCount}: $today'
+                  : ui.adhkarSubtitle,
+              icon: Icons.blur_circular_outlined,
+              onTap: onOpenAdhkar,
+            );
+          },
+        ),
+        const SizedBox(height: 10),
         ContentCard(
           title: content.learnMore.title,
           subtitle: ui.languagesNote,
@@ -149,21 +178,123 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  String _journeySubtitle(Journey journey) {
+    final ui = content.ui;
+    final progress = ProgressService.instance;
+    final base = '${journey.subtitle}\n${journey.minutes} ${ui.minutesRead}';
+    if (progress.isJourneyCompleted(journey.id)) {
+      return '$base • ${ui.completedLabel}';
+    }
+    final furthest = progress.furthestScene(journey.id);
+    if (furthest > 0) {
+      return '$base • ${ui.yourProgress}: ${ui.sceneOf} '
+          '${furthest + 1} / ${journey.scenes.length}';
+    }
+    return base;
+  }
+
+  double? _journeyProgress(Journey journey) {
+    final progress = ProgressService.instance;
+    if (journey.scenes.isEmpty) return null;
+    if (progress.isJourneyCompleted(journey.id)) return 1;
+    final furthest = progress.furthestScene(journey.id);
+    if (furthest < 0) return null;
+    return ((furthest + 1) / journey.scenes.length).clamp(0, 1);
+  }
+
+  /// Quiet «continue where you left off» card, only when saved progress
+  /// points at an unfinished journey.
+  Widget _continueCard(BuildContext context) {
+    final progress = ProgressService.instance;
+    if (!progress.hasContinue) return const SizedBox.shrink();
+    Journey? journey;
+    for (final candidate in content.journeys) {
+      if (candidate.id == progress.lastJourneyId) journey = candidate;
+    }
+    if (journey == null || journey.scenes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final continueJourney = journey;
+    final sceneIndex =
+        progress.lastSceneIndex.clamp(0, continueJourney.scenes.length - 1);
+    final ui = content.ui;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Material(
+        color: Brand.night,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Brand.gold.withAlpha(140)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () =>
+              _openJourney(context, continueJourney, initialIndex: sceneIndex),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                const Icon(Icons.play_circle_outline,
+                    color: Brand.goldLight, size: 30),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ui.continueJourney,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Brand.cream,
+                          fontWeight: FontWeight.w800,
+                          height: 1.5,
+                        ),
+                      ),
+                      Text(
+                        '${continueJourney.title} • ${ui.sceneOf} '
+                        '${sceneIndex + 1} / ${continueJourney.scenes.length}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Brand.cream.withAlpha(190),
+                          height: 1.6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: Brand.goldLight),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openQuestion(BuildContext context, Question question) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuestionDetailScreen(
           question: question,
           sourcesLabel: content.ui.sources,
+          favouriteLabel: content.ui.addFavourite,
+          unfavouriteLabel: content.ui.removeFavourite,
         ),
       ),
     );
   }
 
-  void _openJourney(BuildContext context, Journey journey) {
+  void _openJourney(
+    BuildContext context,
+    Journey journey, {
+    int initialIndex = 0,
+  }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LessonPlayerScreen(journey: journey, ui: content.ui),
+        builder: (_) => LessonPlayerScreen(
+          journey: journey,
+          ui: content.ui,
+          initialIndex: initialIndex,
+        ),
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../services/progress_service.dart';
+import '../theme/brand.dart';
 import '../widgets/content_card.dart';
 import 'detail_screen.dart';
 
@@ -16,6 +18,7 @@ class FaqScreen extends StatefulWidget {
 class _FaqScreenState extends State<FaqScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  bool _favouritesOnly = false;
 
   @override
   void dispose() {
@@ -27,8 +30,13 @@ class _FaqScreenState extends State<FaqScreen> {
   Widget build(BuildContext context) {
     final ui = widget.content.ui;
     final normalized = normalizeArabic(_query.trim());
+    final progress = ProgressService.instance;
     final results = widget.content.questions
         .where((question) => question.matches(normalized))
+        .where(
+          (question) =>
+              !_favouritesOnly || progress.isFavourite(question.id),
+        )
         .toList(growable: false);
 
     return ListView(
@@ -58,6 +66,20 @@ class _FaqScreenState extends State<FaqScreen> {
                 ],
           onChanged: (value) => setState(() => _query = value),
         ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilterChip(
+            avatar: Icon(
+              _favouritesOnly ? Icons.star : Icons.star_outline,
+              size: 18,
+              color: Brand.goldDark,
+            ),
+            label: Text(ui.favouriteLabel),
+            selected: _favouritesOnly,
+            onSelected: (value) => setState(() => _favouritesOnly = value),
+          ),
+        ),
         const SizedBox(height: 16),
         if (results.isEmpty)
           Padding(
@@ -75,12 +97,32 @@ class _FaqScreenState extends State<FaqScreen> {
             ContentCard(
               title: question.title,
               subtitle: question.shortAnswer,
+              trailingAction: ValueListenableBuilder<int>(
+                valueListenable: progress.revision,
+                builder: (context, _, __) {
+                  final favourite = progress.isFavourite(question.id);
+                  return IconButton(
+                    icon: Icon(
+                      favourite ? Icons.star : Icons.star_outline,
+                      color: Brand.goldDark,
+                    ),
+                    tooltip:
+                        favourite ? ui.removeFavourite : ui.addFavourite,
+                    onPressed: () {
+                      progress.toggleFavourite(question.id);
+                      if (_favouritesOnly) setState(() {});
+                    },
+                  );
+                },
+              ),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => QuestionDetailScreen(
                       question: question,
                       sourcesLabel: ui.sources,
+                      favouriteLabel: ui.addFavourite,
+                      unfavouriteLabel: ui.removeFavourite,
                     ),
                   ),
                 );

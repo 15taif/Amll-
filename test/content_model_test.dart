@@ -45,6 +45,14 @@ void main() {
           ],
         },
       ],
+      'adhkar': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'subhanallah',
+          'text': 'سبحان الله',
+          'virtue': 'تنزيه الله عن كل نقص.',
+          'source': 'سورة الأحزاب، الآيتان 41-42',
+        },
+      ],
       'glossary': <dynamic>[],
       'learnMore': <String, dynamic>{'title': 'أعرف أكثر'},
     });
@@ -56,6 +64,8 @@ void main() {
     expect(content.questions.first.matches(normalizeArabic('الله')), isTrue);
     expect(content.questions.first.matches(normalizeArabic('رياضة')), isFalse);
     expect(content.journeys.first.scenes.first.interaction?.type, 'quiz');
+    expect(content.adhkar, hasLength(1));
+    expect(content.adhkar.first.source, contains('الأحزاب'));
     expect(
       content.journeys.first.scenes.first.interaction?.correctIndex,
       0,

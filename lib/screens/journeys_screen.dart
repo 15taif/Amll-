@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../services/progress_service.dart';
 import '../widgets/content_card.dart';
 import 'lesson_player_screen.dart';
 
@@ -22,23 +23,55 @@ class JourneysScreen extends StatelessWidget {
               ),
         ),
         const SizedBox(height: 16),
-        for (final journey in content.journeys) ...[
-          ContentCard(
-            title: journey.title,
-            subtitle:
-                '${journey.subtitle}\n${journey.minutes} ${ui.minutesRead}',
-            icon: Icons.route_outlined,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => LessonPlayerScreen(journey: journey, ui: ui),
+        ValueListenableBuilder<int>(
+          valueListenable: ProgressService.instance.revision,
+          builder: (context, _, __) => Column(
+            children: [
+              for (final journey in content.journeys) ...[
+                ContentCard(
+                  title: journey.title,
+                  subtitle: _subtitle(journey),
+                  icon: Icons.route_outlined,
+                  progress: _progress(journey),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            LessonPlayerScreen(journey: journey, ui: ui),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
+                const SizedBox(height: 10),
+              ],
+            ],
           ),
-          const SizedBox(height: 10),
-        ],
+        ),
       ],
     );
+  }
+
+  String _subtitle(Journey journey) {
+    final ui = content.ui;
+    final progress = ProgressService.instance;
+    final base = '${journey.subtitle}\n${journey.minutes} ${ui.minutesRead}';
+    if (progress.isJourneyCompleted(journey.id)) {
+      return '$base • ${ui.completedLabel}';
+    }
+    final furthest = progress.furthestScene(journey.id);
+    if (furthest > 0) {
+      return '$base • ${ui.yourProgress}: ${ui.sceneOf} '
+          '${furthest + 1} / ${journey.scenes.length}';
+    }
+    return base;
+  }
+
+  double? _progress(Journey journey) {
+    final progress = ProgressService.instance;
+    if (journey.scenes.isEmpty) return null;
+    if (progress.isJourneyCompleted(journey.id)) return 1;
+    final furthest = progress.furthestScene(journey.id);
+    if (furthest < 0) return null;
+    return ((furthest + 1) / journey.scenes.length).clamp(0, 1);
   }
 }

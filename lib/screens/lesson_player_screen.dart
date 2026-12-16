@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/content.dart';
 import '../services/narration_service.dart';
+import '../services/progress_service.dart';
 import '../services/sound_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
@@ -30,10 +31,14 @@ class LessonPlayerScreen extends StatefulWidget {
     super.key,
     required this.journey,
     required this.ui,
+    this.initialIndex = 0,
   });
 
   final Journey journey;
   final UiStrings ui;
+
+  /// Scene to open at (used by «continue where you left off»).
+  final int initialIndex;
 
   @override
   State<LessonPlayerScreen> createState() => _LessonPlayerScreenState();
@@ -78,6 +83,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       case 'quran-journey':
         return 'underwater';
       case 'prayer-journey':
+      case 'muhammad-mercy':
         return 'sky';
       case 'basics':
       default:
@@ -96,6 +102,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    if (_scenes.isNotEmpty) {
+      _index = widget.initialIndex.clamp(0, _scenes.length - 1);
+      ProgressService.instance.recordSceneReached(widget.journey.id, _index);
+    }
     if (SoundService.instance.enabled.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         SoundService.instance.turnOn();
@@ -193,6 +203,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     _advanceTimer?.cancel();
     NarrationService.instance.stop();
     if (_isLast) {
+      ProgressService.instance
+          .markJourneyCompleted(widget.journey.id, _scenes.length);
       Navigator.of(context).pop();
       return;
     }
@@ -200,6 +212,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       _forward = true;
       _index++;
     });
+    ProgressService.instance.recordSceneReached(widget.journey.id, _index);
     _beginScene();
   }
 
@@ -278,17 +291,21 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           children: [
             // Dark luminous nature backdrop, cross-fading between scenes.
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 900),
+              duration: const Duration(milliseconds: 1150),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) {
-                final begin = Offset(_forward ? -0.04 : 0.04, 0);
+                final begin = Offset(_forward ? -0.025 : 0.025, 0);
                 return FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
                     position: Tween<Offset>(begin: begin, end: Offset.zero)
                         .animate(animation),
-                    child: child,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 1.015, end: 1)
+                          .animate(animation),
+                      child: child,
+                    ),
                   ),
                 );
               },
