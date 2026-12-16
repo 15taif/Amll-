@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/brand.dart';
+import 'stretchy_title.dart';
 
 /// A tappable list card used for questions and journeys.
 class ContentCard extends StatelessWidget {
@@ -28,30 +29,49 @@ class ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // The card title stretches elastically while pressed (Marco's
+    // request); navigation waits a beat so the stretch is visible,
+    // unless reduced motion is on. Tapping anywhere else on the card
+    // opens it the same way.
+    final reducedMotion = MediaQuery.of(context).disableAnimations;
+    void open() {
+      if (reducedMotion) {
+        onTap();
+      } else {
+        Future<void>.delayed(const Duration(milliseconds: 170), onTap);
+      }
+    }
+
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: theme.colorScheme.primaryContainer,
-            border: Border.all(color: Brand.gold.withAlpha(160), width: 1.4),
-          ),
-          child: Icon(
-            icon,
-            size: 21,
-            color: theme.colorScheme.onPrimaryContainer,
-          ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: open,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          leading: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.colorScheme.primaryContainer,
+              border: Border.all(color: Brand.gold.withAlpha(160), width: 1.4),
+            ),
+            child: Icon(
+              icon,
+              size: 21,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
         ),
-        title: Text(
-          title,
+        // Stretchy on press; the surrounding InkWell owns the tap
+        // (and its short delay), so no onTap here.
+        title: StretchyTitle(
+          text: title,
+          alignment: Alignment.centerRight,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             height: 1.5,
@@ -96,7 +116,7 @@ class ContentCard extends StatelessWidget {
                   const Icon(Icons.chevron_right, color: Brand.goldDark),
                 ],
               ),
-        onTap: onTap,
+        ),
       ),
     );
   }

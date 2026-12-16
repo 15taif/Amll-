@@ -29,6 +29,30 @@ abstract final class Brand {
   );
 }
 
+/// Type system (phase 4): «مركزي» Markazi Text everywhere — Marco
+/// rejected two full sample sets, then chose Markazi (no. 4 of the
+/// third set). One family carries verses, dhikr, headings,
+/// explanation, buttons and counters, differentiated by weight
+/// (400/500/600/700) and size rather than by family. Open-licensed
+/// (SIL OFL 1.1, google/fonts ofl/markazitext); upstream is a
+/// variable font, so CI instantiates static weights into
+/// assets/fonts/ via scripts/download_fonts.sh because font files
+/// are binary and never committed. Markazi covers Arabic, Latin and
+/// both digit sets; the ﷺ ligature is absent and falls back to the
+/// system font automatically.
+abstract final class BrandFonts {
+  static const String family = 'MarkaziText';
+
+  /// Qur'anic verses and large dhikr text (bold weight at call site).
+  static const String verse = family;
+
+  /// Journey and screen headings (bold weight at call site).
+  static const String heading = family;
+
+  /// Interface, explanation, buttons and counters.
+  static const String ui = family;
+}
+
 /// Eight-point star (khatam) path centred at [center] — the app's mark,
 /// drawn in code so no image asset is needed.
 Path eightPointStarPath(Offset center, double halfSide) {

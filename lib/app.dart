@@ -11,6 +11,7 @@ import 'screens/learn_more_screen.dart';
 import 'services/content_loader.dart';
 import 'services/progress_service.dart';
 import 'theme/brand.dart';
+import 'widgets/opening_moments.dart';
 
 class DiscoverIslamApp extends StatelessWidget {
   const DiscoverIslamApp({super.key});
@@ -52,9 +53,36 @@ class DiscoverIslamApp extends StatelessWidget {
           : Brand.goldLight,
       tertiary: Brand.tealLight,
     );
+    // Markazi Text reads a little smaller than the system font at the
+    // same point size, so body text is scaled up slightly and heading
+    // sizes sit a touch larger than Material defaults.
+    final baseText = ThemeData(colorScheme: scheme, useMaterial3: true)
+        .textTheme
+        .apply(fontFamily: BrandFonts.family, fontSizeFactor: 1.08);
+    TextStyle heading(TextStyle? style, double size) =>
+        (style ?? const TextStyle()).copyWith(
+          fontFamily: BrandFonts.heading,
+          fontSize: size,
+          fontWeight: FontWeight.w700,
+          height: 1.5,
+        );
     return ThemeData(
       colorScheme: scheme,
       useMaterial3: true,
+      fontFamily: BrandFonts.ui,
+      textTheme: baseText.copyWith(
+        displayLarge: heading(baseText.displayLarge, 46),
+        displayMedium: heading(baseText.displayMedium, 40),
+        displaySmall: heading(baseText.displaySmall, 36),
+        headlineLarge: heading(baseText.headlineLarge, 33),
+        headlineMedium: heading(baseText.headlineMedium, 30),
+        headlineSmall: heading(baseText.headlineSmall, 27),
+        titleLarge: heading(baseText.titleLarge, 25),
+        titleMedium: baseText.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          height: 1.5,
+        ),
+      ),
       scaffoldBackgroundColor:
           brightness == Brightness.light ? Brand.cream : const Color(0xFF0A1F1B),
       appBarTheme: AppBarTheme(
@@ -81,8 +109,10 @@ class DiscoverIslamApp extends StatelessWidget {
         indicatorColor: Brand.gold.withAlpha(90),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
+            fontFamily: BrandFonts.ui,
+            fontSize: 13.5,
             fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w800
+                ? FontWeight.w700
                 : FontWeight.w500,
           ),
         ),
@@ -101,6 +131,7 @@ class _ContentGate extends StatefulWidget {
 
 class _ContentGateState extends State<_ContentGate> {
   late final Future<AppContent> _contentFuture;
+  bool _introDone = false;
 
   @override
   void initState() {
@@ -119,6 +150,18 @@ class _ContentGateState extends State<_ContentGate> {
       future: _contentFuture,
       builder: (context, snapshot) {
         if (snapshot.hasData) {
+          // Phase 4 opening moment: a mushaf floating above the clouds,
+          // once per launch, tap to skip, reduced-motion aware.
+          if (!_introDone) {
+            return Scaffold(
+              backgroundColor: Brand.nightDeep,
+              body: FloatingQuranIntro(
+                onDone: () {
+                  if (mounted) setState(() => _introDone = true);
+                },
+              ),
+            );
+          }
           return _AppShell(content: snapshot.data!);
         }
         if (snapshot.hasError) {

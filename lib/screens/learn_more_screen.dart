@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../widgets/stretchy_title.dart';
 
 class LearnMoreScreen extends StatelessWidget {
   const LearnMoreScreen({super.key, required this.content});
@@ -14,8 +15,9 @@ class LearnMoreScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text(
-          learnMore.title,
+        StretchyTitle(
+          text: learnMore.title,
+          alignment: Alignment.centerRight,
           style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 height: 1.6,

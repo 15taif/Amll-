@@ -11,6 +11,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Arabic fonts (binary, never committed): download before anything else.
+# The workflow runs this script before `flutter pub get` and builds, so
+# the fonts declared in pubspec.yaml exist when assets are bundled.
+bash scripts/download_fonts.sh
+
 if [ -d ios ] && [ -d android ]; then
   echo "ios/ and android/ already exist; refreshing the app icon only."
   python3 scripts/generate_icon.py .

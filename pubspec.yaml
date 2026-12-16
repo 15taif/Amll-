@@ -1,7 +1,7 @@
 name: discover_islam
 description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
 publish_to: "none"
-version: 0.3.0+5
+version: 0.4.0+6
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -33,3 +33,21 @@ flutter:
   assets:
     - assets/content/
     - assets/audio/
+  # «مركزي» Markazi Text (phase 4, Marco's choice from numbered
+  # samples), SIL OFL 1.1 from google/fonts (ofl/markazitext). It
+  # carries the whole app: verses, dhikr, headings, explanation,
+  # buttons and counters. Upstream is a variable font (wght 400-700);
+  # CI downloads it and instantiates these four static weights into
+  # assets/fonts/ via scripts/download_fonts.sh (run from
+  # scripts/generate_platforms.sh before flutter pub get/build). The
+  # TTF files are binary and never committed.
+  fonts:
+    - family: MarkaziText
+      fonts:
+        - asset: assets/fonts/MarkaziText-Regular.ttf
+        - asset: assets/fonts/MarkaziText-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/MarkaziText-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/MarkaziText-Bold.ttf
+          weight: 700

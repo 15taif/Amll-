@@ -5,6 +5,7 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/content_card.dart';
+import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
 
@@ -72,12 +73,14 @@ class HomeScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  ui.appName,
+                                StretchyTitle(
+                                  text: ui.appName,
+                                  alignment: Alignment.centerRight,
+                                  stretch: 1.1,
                                   style: theme.textTheme.headlineMedium
                                       ?.copyWith(
                                     color: Brand.cream,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     height: 1.4,
                                   ),
                                 ),
@@ -94,8 +97,9 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 18),
-                      Text(
-                        ui.welcomeTitle,
+                      StretchyTitle(
+                        text: ui.welcomeTitle,
+                        alignment: Alignment.centerRight,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: Brand.cream,
                           fontWeight: FontWeight.w700,
@@ -319,8 +323,9 @@ class _SectionTitle extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          title,
+        StretchyTitle(
+          text: title,
+          alignment: Alignment.centerRight,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),

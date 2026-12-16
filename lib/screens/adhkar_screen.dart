@@ -6,6 +6,7 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/bead_arc.dart';
+import '../widgets/stretchy_title.dart';
 
 /// «أذكار ومسبحة»: a calm glowing misbaha in the same dark luminous
 /// spirit as the lesson scenes — night-sea backdrop, large elegant dhikr
@@ -166,14 +167,18 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 600),
                               switchInCurve: Curves.easeOutCubic,
-                              child: Text(
-                                dhikr.text,
+                              // Stretches elastically while pressed;
+                              // tap-anywhere counting still fires.
+                              child: StretchyTitle(
                                 key: ValueKey<String>(dhikr.id),
+                                text: dhikr.text,
                                 textAlign: TextAlign.center,
                                 style:
                                     theme.textTheme.displaySmall?.copyWith(
+                                  fontFamily: BrandFonts.verse,
+                                  fontSize: 46,
                                   color: Brand.cream,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   height: 1.7,
                                   shadows: textShadow,
                                 ),
@@ -529,6 +534,7 @@ class _CircularCounter extends StatelessWidget {
                   complete ? '✓' : '$count',
                   key: ValueKey<String>(complete ? 'done' : '$count'),
                   style: theme.textTheme.displaySmall?.copyWith(
+                    fontFamily: BrandFonts.ui,
                     color: complete ? Brand.goldLight : Brand.cream,
                     fontWeight: FontWeight.w800,
                     height: 1.1,

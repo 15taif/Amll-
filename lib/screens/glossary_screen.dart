@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../widgets/stretchy_title.dart';
 
 class GlossaryScreen extends StatelessWidget {
   const GlossaryScreen({super.key, required this.content});
@@ -13,8 +14,9 @@ class GlossaryScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text(
-          content.ui.navGlossary,
+        StretchyTitle(
+          text: content.ui.navGlossary,
+          alignment: Alignment.centerRight,
           style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

@@ -42,7 +42,11 @@ class VerseCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               '﴿${verse.text}﴾',
-              style: theme.textTheme.titleMedium?.copyWith(height: 1.9),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontFamily: BrandFonts.verse,
+                fontSize: 20,
+                height: 2.0,
+              ),
             ),
             const SizedBox(height: 8),
             Text(

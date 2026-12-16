@@ -10,6 +10,8 @@ import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/bead_arc.dart';
 import '../widgets/kinetic_text.dart';
+import '../widgets/opening_moments.dart';
+import '../widgets/stretchy_title.dart';
 
 /// Animated lesson player as a calm, dark, luminous video experience,
 /// in the spirit of the reference Marco sent: a night nature backdrop
@@ -55,6 +57,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   int _replay = 0;
   int _sceneToken = 0;
   bool _textDone = false;
+  bool _showCompletion = false;
   bool _interactionDone = false;
   double _wordProgress = 0;
   Timer? _advanceTimer;
@@ -73,21 +76,23 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     return ((_index + _wordProgress) / _scenes.length).clamp(0, 1);
   }
 
-  /// Natural backdrop per journey, in our own identity.
+  /// Natural backdrop per journey, in our own identity. Phase 4:
+  /// basics walks the night coast, ethics climbs the green hill, and
+  /// the Qur'an journey rests in the glowing flower field.
   String get _backdrop {
     switch (widget.journey.id) {
       case 'jesus-mary':
         return 'sky';
       case 'ethics':
-        return 'oasis';
+        return 'hill';
       case 'quran-journey':
-        return 'underwater';
+        return 'flowers';
       case 'prayer-journey':
       case 'muhammad-mercy':
         return 'sky';
       case 'basics':
       default:
-        return 'sea';
+        return 'coast';
     }
   }
 
@@ -190,6 +195,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   /// Tap anywhere on the scene: first complete the words, then advance
   /// once any interaction has been answered.
   void _tapAdvance() {
+    if (_showCompletion) return;
     if (!_textDone) {
       _kineticKey.currentState?.completeNow();
       return;
@@ -205,7 +211,13 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     if (_isLast) {
       ProgressService.instance
           .markJourneyCompleted(widget.journey.id, _scenes.length);
-      Navigator.of(context).pop();
+      // Phase 4: geometric shards gather and burst softly around
+      // «الله» before leaving; tap to skip. Auto-play and narration
+      // are already stopped above.
+      setState(() {
+        _autoPlay = false;
+        _showCompletion = true;
+      });
       return;
     }
     setState(() {
@@ -379,6 +391,13 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 ],
               ),
             ),
+            if (_showCompletion)
+              JourneyCompletionBurst(
+                journeyTitle: widget.journey.title,
+                onDone: () {
+                  if (mounted) Navigator.of(context).pop();
+                },
+              ),
           ],
         ),
       ),
@@ -568,13 +587,17 @@ class _SceneView extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 14),
-        // Large elegant scene title, like the dhikr text in the reference.
-        Text(
-          scene.title,
+        // Large elegant scene title, like the dhikr text in the
+        // reference. It stretches elastically while pressed; the
+        // ancestor tap-to-advance gesture still fires.
+        StretchyTitle(
+          text: scene.title,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(
+            fontFamily: BrandFonts.heading,
+            fontSize: 33,
             color: Brand.cream,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             height: 1.6,
             shadows: textShadow,
           ),
@@ -674,9 +697,11 @@ class _VerseLine extends StatelessWidget {
           '﴿${verse.text}﴾',
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
+            fontFamily: BrandFonts.verse,
+            fontSize: 21,
             color: Brand.goldLight,
             fontWeight: FontWeight.w700,
-            height: 2.0,
+            height: 2.05,
             shadows: textShadow,
           ),
         ),
@@ -744,6 +769,7 @@ class _BeadCounter extends StatelessWidget {
                     Text(
                       '$sceneNumber',
                       style: theme.textTheme.headlineMedium?.copyWith(
+                        fontFamily: BrandFonts.ui,
                         color: Brand.cream,
                         fontWeight: FontWeight.w800,
                         height: 1.1,
@@ -1125,6 +1151,7 @@ class _CounterViewState extends State<_CounterView> {
               child: Text(
                 done ? '✓' : '$_count',
                 style: theme.textTheme.displaySmall?.copyWith(
+                  fontFamily: BrandFonts.ui,
                   color: done ? Brand.tealDark : Brand.cream,
                   fontWeight: FontWeight.w800,
                 ),

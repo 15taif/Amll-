@@ -4,6 +4,7 @@ import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/content_card.dart';
+import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
 
 class FaqScreen extends StatefulWidget {
@@ -42,8 +43,9 @@ class _FaqScreenState extends State<FaqScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text(
-          ui.navFaq,
+        StretchyTitle(
+          text: ui.navFaq,
+          alignment: Alignment.centerRight,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

@@ -16,6 +16,12 @@ import '../theme/brand.dart';
 ///   glowing pool.
 /// - `underwater`: rays of light falling through deep water, rising
 ///   bubbles and slow fish silhouettes.
+/// - `flowers` (phase 4): field of glowing blue flowers swaying under
+///   the stars — the Qur'an journey.
+/// - `coast` (phase 4): dark rocks and waves under drifting clouds, a
+///   small faceless silhouette standing facing the sea — basics.
+/// - `hill` (phase 4): green night hill under a deep blue starry sky,
+///   grass tips catching the light — ethics.
 ///
 /// The scene is always dark (a video-like experience) in both light and
 /// dark app themes. [variant] keys come from content JSON and only pick
@@ -33,7 +39,8 @@ class AnimatedVisual extends StatefulWidget {
 
   final String variant;
 
-  /// Natural backdrop key: sea, sky, oasis or underwater.
+  /// Natural backdrop key: sea, sky, oasis, underwater, flowers,
+  /// coast or hill.
   final String backdrop;
   final double height;
 
@@ -218,6 +225,12 @@ class _NightScenePainter extends CustomPainter {
         _paintOasisScene(canvas, size);
       case 'underwater':
         _paintUnderwaterScene(canvas, size);
+      case 'flowers':
+        _paintFlowerField(canvas, size);
+      case 'coast':
+        _paintCoastScene(canvas, size);
+      case 'hill':
+        _paintHillScene(canvas, size);
       case 'sea':
       default:
         _paintSeaScene(canvas, size);
@@ -655,6 +668,313 @@ class _NightScenePainter extends CustomPainter {
       )
       ..close();
     canvas.drawPath(tail, paint);
+  }
+
+  /// Field of glowing blue flowers swaying under the stars (phase 4,
+  /// Qur'an journey). Rows grow larger toward the viewer; each flower
+  /// is five soft petals around a gold heart, on a slender stem.
+  void _paintFlowerField(Canvas canvas, Size size) {
+    final horizon = size.height * 0.60;
+    // Meadow body deepening toward the bottom.
+    final ground = Rect.fromLTWH(
+      0,
+      horizon,
+      size.width,
+      size.height - horizon,
+    );
+    canvas.drawRect(
+      ground,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFF0A2A3E), Color(0xFF04141F)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(ground),
+    );
+    // Distant glow where meadow meets sky.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.5, horizon),
+        width: size.width * 1.1,
+        height: size.height * 0.10,
+      ),
+      Paint()..color = const Color(0xFF3E7CB1).withAlpha(36),
+    );
+    const petalColors = [
+      Color(0xFF7FB2E5),
+      Color(0xFF5B8FD6),
+      Color(0xFF9CC4EE),
+      Color(0xFF6E7FD8),
+    ];
+    for (var i = 0; i < 84; i++) {
+      final depth = _rand(i * 5 + 1001);
+      final baseX = _rand(i * 5 + 1002) * size.width;
+      final baseY = horizon + 8 + depth * depth * (size.height - horizon - 16);
+      final stemH = 12 + depth * 44;
+      final sway = animate
+          ? math.sin(_t * math.pi * 2 * 3 + i * 1.31) * (2 + depth * 5)
+          : 0.0;
+      final head = Offset(baseX + sway, baseY - stemH);
+      // Stem.
+      final stem = Path()
+        ..moveTo(baseX, baseY)
+        ..quadraticBezierTo(
+          baseX + sway * 0.4,
+          baseY - stemH * 0.55,
+          head.dx,
+          head.dy,
+        );
+      canvas.drawPath(
+        stem,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1 + depth * 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFF1E5B4A).withAlpha(150),
+      );
+      final r = 2.6 + depth * 6.4;
+      // Glow halo.
+      canvas.drawCircle(
+        head,
+        r * 2.3,
+        Paint()
+          ..color = petalColors[i % petalColors.length].withAlpha(34),
+      );
+      // Five petals.
+      final petal = petalColors[i % petalColors.length];
+      for (var p = 0; p < 5; p++) {
+        final angle = p / 5 * math.pi * 2 - math.pi / 2;
+        canvas.drawCircle(
+          head + Offset(math.cos(angle) * r * 0.72, math.sin(angle) * r * 0.72),
+          r * 0.62,
+          Paint()..color = petal.withAlpha(205),
+        );
+      }
+      // Gold heart.
+      canvas.drawCircle(
+        head,
+        r * 0.34,
+        Paint()..color = Brand.goldLight.withAlpha(235),
+      );
+    }
+  }
+
+  /// Night coast (phase 4, basics journey): the layered sea, dark
+  /// rocks in the foreground with foam at their feet, heavier drifting
+  /// clouds, and a small faceless silhouette standing facing the water.
+  void _paintCoastScene(Canvas canvas, Size size) {
+    _paintSeaScene(canvas, size);
+    // Heavier cloud banks across the upper sky.
+    for (var i = 0; i < 4; i++) {
+      final drift = animate
+          ? ((_rand(i + 1200) + _t * 0.02 * (i.isEven ? 1 : -1)) % 1.3) - 0.15
+          : _rand(i + 1200) - 0.1;
+      final cx = drift * size.width;
+      final cy = size.height * (0.10 + i * 0.07);
+      final w = size.width * (0.65 + _rand(i + 1210) * 0.4);
+      final rect = Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: w,
+        height: size.height * 0.09,
+      );
+      canvas.drawOval(
+        rect,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              const Color(0xFF0B2237).withAlpha(150),
+              const Color(0xFF0B2237).withAlpha(0),
+            ],
+          ).createShader(rect),
+      );
+    }
+    // Rocks: angular dark silhouettes left and right.
+    final rockPaint = Paint()..color = const Color(0xFF020A13);
+    final leftRock = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, size.height * 0.86)
+      ..lineTo(size.width * 0.10, size.height * 0.80)
+      ..lineTo(size.width * 0.22, size.height * 0.845)
+      ..lineTo(size.width * 0.30, size.height * 0.92)
+      ..lineTo(size.width * 0.34, size.height)
+      ..close();
+    canvas.drawPath(leftRock, rockPaint);
+    final rightRock = Path()
+      ..moveTo(size.width, size.height)
+      ..lineTo(size.width, size.height * 0.82)
+      ..lineTo(size.width * 0.90, size.height * 0.775)
+      ..lineTo(size.width * 0.79, size.height * 0.815)
+      ..lineTo(size.width * 0.70, size.height * 0.90)
+      ..lineTo(size.width * 0.66, size.height)
+      ..close();
+    canvas.drawPath(rightRock, rockPaint);
+    // Moonlit rock edges.
+    final edgePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = Brand.cream.withAlpha(70);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, size.height * 0.86)
+        ..lineTo(size.width * 0.10, size.height * 0.80)
+        ..lineTo(size.width * 0.22, size.height * 0.845),
+      edgePaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width, size.height * 0.82)
+        ..lineTo(size.width * 0.90, size.height * 0.775)
+        ..lineTo(size.width * 0.79, size.height * 0.815),
+      edgePaint,
+    );
+    // Foam lapping at the rocks, breathing in and out.
+    for (var i = 0; i < 10; i++) {
+      final breathe = animate
+          ? 0.5 + 0.5 * math.sin(_t * math.pi * 2 * 4 + i * 1.1)
+          : 0.5;
+      final onLeft = i.isEven;
+      final cx = size.width *
+          (onLeft ? 0.30 + _rand(i + 1300) * 0.10 : 0.60 + _rand(i + 1300) * 0.10);
+      final cy = size.height * (0.90 + _rand(i + 1310) * 0.07);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: size.width * (0.10 + breathe * 0.06),
+          height: 5,
+        ),
+        Paint()..color = Brand.cream.withAlpha((36 + breathe * 60).round()),
+      );
+    }
+    // Small faceless silhouette standing on the right rock, facing
+    // the sea. Stillness only — no face, no detail.
+    final feet = Offset(size.width * 0.845, size.height * 0.788);
+    final figureH = size.height * 0.085;
+    final sway = animate ? math.sin(_t * math.pi * 2 * 2) * 1.2 : 0.0;
+    final headCenter = Offset(feet.dx + sway, feet.dy - figureH);
+    final silhouette = Paint()..color = const Color(0xFF01060D);
+    canvas.drawCircle(headCenter, figureH * 0.16, silhouette);
+    final body = Path()
+      ..moveTo(headCenter.dx - figureH * 0.20, feet.dy)
+      ..quadraticBezierTo(
+        headCenter.dx - figureH * 0.16,
+        feet.dy - figureH * 0.72,
+        headCenter.dx,
+        feet.dy - figureH * 0.80,
+      )
+      ..quadraticBezierTo(
+        headCenter.dx + figureH * 0.16,
+        feet.dy - figureH * 0.72,
+        headCenter.dx + figureH * 0.20,
+        feet.dy,
+      )
+      ..close();
+    canvas.drawPath(body, silhouette);
+    // Faint rim of moonlight on the figure's shoulder.
+    canvas.drawArc(
+      Rect.fromCircle(center: headCenter, radius: figureH * 0.17),
+      -2.4,
+      1.5,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..color = Brand.goldLight.withAlpha(150),
+    );
+  }
+
+  /// Green night hill (phase 4, ethics journey): layered grassy
+  /// slopes under the deep blue sky, grass blades swaying with light
+  /// catching their tips, and a soft path of light dots climbing.
+  void _paintHillScene(Canvas canvas, Size size) {
+    const shades = [0xFF0E3A34, 0xFF0A2C2C, 0xFF061E22];
+    for (var layer = 0; layer < shades.length; layer++) {
+      final base = 0.66 + layer * 0.11;
+      final path = Path()..moveTo(0, size.height);
+      for (var x = 0.0; x <= size.width; x += 8) {
+        final y = size.height * base +
+            size.height *
+                0.045 *
+                math.sin((x / size.width) * math.pi * 1.6 + layer * 1.8);
+        path.lineTo(x, y);
+      }
+      path
+        ..lineTo(size.width, size.height)
+        ..close();
+      canvas.drawPath(
+        path,
+        Paint()..color = Color(shades[layer]).withAlpha(215 + layer * 20),
+      );
+      // Moonlit crest.
+      final crest = Path();
+      for (var x = 0.0; x <= size.width; x += 8) {
+        final y = size.height * base +
+            size.height *
+                0.045 *
+                math.sin((x / size.width) * math.pi * 1.6 + layer * 1.8);
+        if (x == 0) {
+          crest.moveTo(x, y);
+        } else {
+          crest.lineTo(x, y);
+        }
+      }
+      canvas.drawPath(
+        crest,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3
+          ..color = Brand.goldLight.withAlpha(46 + layer * 20),
+      );
+    }
+    // Swaying grass with glowing tips.
+    for (var i = 0; i < 90; i++) {
+      final depth = _rand(i * 5 + 1401);
+      final baseX = _rand(i * 5 + 1402) * size.width;
+      final baseY = size.height * (0.72 + depth * 0.26);
+      final bladeH = 8 + depth * 26;
+      final sway = animate
+          ? math.sin(_t * math.pi * 2 * 3 + i * 1.47) * (1.5 + depth * 4)
+          : 0.0;
+      final tip = Offset(baseX + sway, baseY - bladeH);
+      canvas.drawPath(
+        Path()
+          ..moveTo(baseX, baseY)
+          ..quadraticBezierTo(
+            baseX + sway * 0.3,
+            baseY - bladeH * 0.6,
+            tip.dx,
+            tip.dy,
+          ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1 + depth
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFF2E7D5B).withAlpha(140),
+      );
+      if (i % 3 == 0) {
+        canvas.drawCircle(
+          tip,
+          1.1 + depth * 1.4,
+          Paint()..color = Brand.goldLight.withAlpha(150),
+        );
+      }
+    }
+    // A quiet path of light dots climbing the hill.
+    for (var i = 0; i < 9; i++) {
+      final t = i / 8;
+      final x = size.width * (0.30 + t * 0.38) +
+          math.sin(t * math.pi * 2) * size.width * 0.03;
+      final y = size.height * (0.96 - t * 0.26);
+      final pulse = animate
+          ? 0.6 + 0.4 * math.sin(_t * math.pi * 2 * 4 - i * 0.9)
+          : 0.85;
+      canvas.drawCircle(
+        Offset(x, y),
+        2.2 + t * 1.6,
+        Paint()
+          ..color =
+              Brand.goldLight.withAlpha((170 * pulse).round().clamp(0, 255)),
+      );
+    }
   }
 
   /// Tiny drifting motes of light, like dust in moonlight.

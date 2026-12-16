@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../widgets/content_card.dart';
+import '../widgets/stretchy_title.dart';
 import 'lesson_player_screen.dart';
 
 class JourneysScreen extends StatelessWidget {
@@ -16,8 +17,9 @@ class JourneysScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text(
-          ui.shortJourneys,
+        StretchyTitle(
+          text: ui.shortJourneys,
+          alignment: Alignment.centerRight,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
