@@ -221,7 +221,10 @@ def write_android_icons(root):
         path = res / folder
         path.mkdir(parents=True, exist_ok=True)
         (path / "ic_launcher.png").write_bytes(_render_cached(size))
-        count += 1
+        # PNG fallback for android:roundIcon on pre-API-26 devices; the
+        # adaptive version lives in mipmap-anydpi-v26 (written below).
+        (path / "ic_launcher_round.png").write_bytes(_render_cached(size))
+        count += 2
     for folder, size in ANDROID_FOREGROUND.items():
         path = res / folder
         path.mkdir(parents=True, exist_ok=True)
