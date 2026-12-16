@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the app icon with the Python standard library only (no PIL).
 
-Design: a bold gold eight-point star (khatam) with a deep-teal centre on a
-calm teal gradient. No text, no depictions of prophets, readable at small
+Design (phase 9 identity): a gradient eight-point star (khatam) inside an
+aurora orbit ring with a coral satellite, over a living mesh of ink,
+aurora, violet and coral blobs. No text, no depictions of prophets, readable at small
 sizes. The PNGs are binary, so they are NOT committed: CI generates them
 into the freshly generated ios/ and android/ folders (see
 scripts/generate_platforms.sh), exactly like the calm audio assets.
@@ -33,6 +34,10 @@ GOLD_DARK = (176, 132, 52)    # #B08434
 GOLD = (212, 168, 83)         # #D4A853
 GOLD_LIGHT = (238, 205, 138)  # #EECD8A
 CREAM = (247, 243, 234)       # #F7F3EA
+INK = (4, 16, 30)            # #04101E
+AURORA = (31, 214, 164)      # #1FD6A4
+VIOLET = (124, 108, 240)     # #7C6CF0
+CORAL = (255, 138, 102)      # #FF8A66
 
 
 def _lerp(a, b, t):
@@ -82,30 +87,40 @@ def _icon_pixel(x, y, pixel, foreground_only=False):
             rgba = (*_blend(rgba[:3], GOLD_LIGHT, dot), 255)
         return rgba
 
-    # Full-bleed diagonal teal gradient (top-right light, bottom-left dark).
+    # Living mesh: ink base with aurora/violet/coral/gold blobs.
     t = max(0.0, min(1.0, (x - y + 2) / 4))
-    colour = _lerp(TEAL_DARK, TEAL_LIGHT, t)
+    colour = _lerp(INK, (10, 27, 51), t)
+    for (bx, by, br, bc, ba) in (
+        (0.85, 0.85, 0.95, AURORA, 0.55),
+        (-0.9, 0.55, 0.9, VIOLET, 0.5),
+        (0.95, -0.85, 0.8, CORAL, 0.42),
+        (-0.75, -0.95, 0.85, GOLD, 0.34),
+    ):
+        d = math.hypot(x - bx, y - by) / br
+        glow = max(0.0, 1.0 - d) ** 2
+        colour = _blend(colour, bc, glow * ba)
 
-    # Faint large star lattice hint in the corners (very subtle).
-    for cx, cy in ((-0.95, -0.95), (0.95, -0.95), (-0.95, 0.95), (0.95, 0.95)):
-        d = _star_distance(x - cx, y - cy, 0.34)
-        colour = _blend(colour, CREAM, _coverage(d, pixel) * 0.07)
+    # Aurora orbit ring + coral satellite around the star.
+    ring_d = abs(math.hypot(x, y) - 0.86)
+    colour = _blend(colour, AURORA, _coverage(ring_d - 0.018, pixel) * 0.85)
+    sat = _coverage(math.hypot(x - 0.61, y - 0.61) - 0.085, pixel)
+    colour = _blend(colour, CORAL, sat)
 
     # Main gold eight-point star with a soft darker outline.
-    outline = _coverage(_star_distance(x, y, 0.665), pixel)
+    outline = _coverage(_star_distance(x, y, 0.555), pixel)
     colour = _blend(colour, GOLD_DARK, outline)
-    star = _coverage(_star_distance(x, y, 0.63), pixel)
+    star = _coverage(_star_distance(x, y, 0.52), pixel)
     gold = _lerp(GOLD_DARK, GOLD_LIGHT, t)
     colour = _blend(colour, gold, star)
 
     # Deep-teal centre disc with a thin gold ring.
-    ring = _coverage(math.hypot(x, y) - 0.315, pixel)
+    ring = _coverage(math.hypot(x, y) - 0.26, pixel)
     colour = _blend(colour, GOLD_LIGHT, ring)
-    disc = _coverage(math.hypot(x, y) - 0.29, pixel)
-    colour = _blend(colour, _lerp(TEAL_DARK, TEAL, t), disc)
+    disc = _coverage(math.hypot(x, y) - 0.24, pixel)
+    colour = _blend(colour, _lerp(INK, TEAL_DARK, t), disc)
 
     # Small gold star + centre dot inside the disc.
-    inner = _coverage(_star_distance(x, y, 0.155), pixel)
+    inner = _coverage(_star_distance(x, y, 0.13), pixel)
     colour = _blend(colour, gold, inner)
     dot = _coverage(math.hypot(x, y) - 0.055, pixel)
     colour = _blend(colour, CREAM, dot)

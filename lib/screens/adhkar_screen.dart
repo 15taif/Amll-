@@ -111,7 +111,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     const textShadow = [Shadow(color: Color(0xB3000000), blurRadius: 12)];
     final dhikr = _dhikr;
     final arcSize =
-        (MediaQuery.of(context).size.width * 0.72).clamp(240.0, 320.0);
+        (MediaQuery.of(context).size.width * 0.86).clamp(280.0, 360.0);
 
     return Scaffold(
       backgroundColor: Brand.nightDeep,
@@ -146,10 +146,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
                   child: Text(
                     ui.adhkarTitle,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: Brand.cream.withAlpha(200),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: Brand.cream,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
                       shadows: textShadow,
                     ),
                   ),
@@ -194,7 +193,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 style:
                                     theme.textTheme.displaySmall?.copyWith(
                                   fontFamily: BrandFonts.verse,
-                                  fontSize: 46,
+                                  fontSize: 56,
                                   color: Brand.cream,
                                   fontWeight: FontWeight.w700,
                                   height: 1.7,
@@ -261,7 +260,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                     count: _count,
                                     target: _target,
                                     complete: _roundComplete,
-                                    size: arcSize * 0.46,
+                                    size: arcSize * 0.52,
                                   ),
                                 ],
                               ),
@@ -338,8 +337,13 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
 
   Widget _controls(BuildContext context, UiStrings ui) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 112),
-      child: FittedBox(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 118),
+      child: GlassSurface(
+        radius: 999,
+        blur: true,
+        tone: GlassTone.dark,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -363,6 +367,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             onPressed: () => _showTargetPicker(context, ui),
           ),
         ],
+        ),
         ),
       ),
     );
@@ -578,7 +583,8 @@ class _CircularCounter extends StatelessWidget {
                 child: Text(
                   complete ? '✓' : '$count',
                   key: ValueKey<String>(complete ? 'done' : '$count'),
-                  style: theme.textTheme.displaySmall?.copyWith(
+                  style: theme.textTheme.displayLarge?.copyWith(
+                    fontSize: 76,
                     fontFamily: BrandFonts.ui,
                     color: complete ? Brand.goldLight : Brand.cream,
                     fontWeight: FontWeight.w800,

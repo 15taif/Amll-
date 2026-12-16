@@ -324,21 +324,44 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               child: Column(
                 children: [
                   _topBar(context, ui),
-                  if (_autoPlay && !_paused)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 2, 24, 0),
-                      child: TweenAnimationBuilder<double>(
-                        key: ValueKey<int>(_sceneToken),
-                        tween: Tween<double>(begin: 0, end: 1),
-                        duration: _sceneDuration,
-                        builder: (context, value, _) => GlassProgressBar(
-                          value: value,
-                          tone: GlassTone.dark,
-                          height: 4,
-                          animate: false,
-                        ),
-                      ),
+                  // Story-style segmented progress: one glowing segment
+                  // per scene, the current one filling with playback.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < _scenes.length; i++) ...[
+                          Expanded(
+                            child: i == _index && _autoPlay && !_paused
+                                ? TweenAnimationBuilder<double>(
+                                    key: ValueKey<int>(_sceneToken),
+                                    tween: Tween<double>(begin: 0, end: 1),
+                                    duration: _sceneDuration,
+                                    builder: (context, value, _) =>
+                                        GlassProgressBar(
+                                      value: value,
+                                      tone: GlassTone.dark,
+                                      height: 5,
+                                      animate: false,
+                                    ),
+                                  )
+                                : GlassProgressBar(
+                                    value: i < _index
+                                        ? 1
+                                        : i == _index
+                                            ? 0.35
+                                            : 0,
+                                    tone: GlassTone.dark,
+                                    height: 5,
+                                    animate: false,
+                                  ),
+                          ),
+                          if (i < _scenes.length - 1)
+                            const SizedBox(width: 6),
+                        ],
+                      ],
                     ),
+                  ),
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(28, 10, 28, 6),
@@ -463,8 +486,13 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   Widget _controls(BuildContext context, UiStrings ui) {
     final playing = _autoPlay && !_paused;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+      child: GlassSurface(
+        radius: 999,
+        blur: true,
+        tone: GlassTone.dark,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Row(
         children: [
           GlassPillButton(
             icon: Icons.arrow_back,
@@ -489,9 +517,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
           GlassPillButton(
             icon: _isLast ? Icons.check : Icons.arrow_forward,
             label: _isLast ? ui.finish : ui.next,
+            active: true,
             onPressed: () => _goNext(),
           ),
         ],
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import 'services/progress_service.dart';
 import 'theme/appearance.dart';
 import 'theme/brand.dart';
 import 'widgets/glass.dart';
+import 'widgets/mesh_backdrop.dart';
 import 'widgets/opening_moments.dart';
 
 class DiscoverIslamApp extends StatelessWidget {
@@ -50,7 +51,7 @@ class DiscoverIslamApp extends StatelessWidget {
   ThemeData _buildTheme(Brightness brightness, AppearancePalette palette) {
     // Brand identity matching the app icon: deep teal + warm gold + cream.
     final scheme = ColorScheme.fromSeed(
-      seedColor: Brand.teal,
+      seedColor: Brand.aurora,
       brightness: brightness,
     ).copyWith(
       secondary: Color.lerp(palette.accent, Brand.tealDark, 0.32),
@@ -61,7 +62,8 @@ class DiscoverIslamApp extends StatelessWidget {
       onSecondaryContainer: brightness == Brightness.light
           ? const Color(0xFF4A3A17)
           : Brand.goldLight,
-      tertiary: Brand.tealLight,
+      tertiary: Brand.violet,
+      primary: brightness == Brightness.light ? Brand.teal : Brand.aurora,
     );
     // Markazi Text reads a little smaller than the system font at the
     // same point size, so body text is scaled up slightly and heading
@@ -81,20 +83,20 @@ class DiscoverIslamApp extends StatelessWidget {
       useMaterial3: true,
       fontFamily: BrandFonts.ui,
       textTheme: baseText.copyWith(
-        displayLarge: heading(baseText.displayLarge, 46),
-        displayMedium: heading(baseText.displayMedium, 40),
-        displaySmall: heading(baseText.displaySmall, 36),
-        headlineLarge: heading(baseText.headlineLarge, 33),
-        headlineMedium: heading(baseText.headlineMedium, 30),
-        headlineSmall: heading(baseText.headlineSmall, 27),
-        titleLarge: heading(baseText.titleLarge, 25),
+        displayLarge: heading(baseText.displayLarge, 58),
+        displayMedium: heading(baseText.displayMedium, 48),
+        displaySmall: heading(baseText.displaySmall, 40),
+        headlineLarge: heading(baseText.headlineLarge, 38),
+        headlineMedium: heading(baseText.headlineMedium, 34),
+        headlineSmall: heading(baseText.headlineSmall, 30),
+        titleLarge: heading(baseText.titleLarge, 27),
         titleMedium: baseText.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           height: 1.5,
         ),
       ),
       scaffoldBackgroundColor:
-          brightness == Brightness.light ? Brand.cream : const Color(0xFF0A1F1B),
+          brightness == Brightness.light ? const Color(0xFFFFF8EE) : Brand.ink,
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
@@ -104,7 +106,7 @@ class DiscoverIslamApp extends StatelessWidget {
       cardTheme: CardTheme(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(36),
           side: BorderSide(color: palette.accentLight.withAlpha(110)),
         ),
       ),
@@ -366,9 +368,9 @@ class _AppShellState extends State<_AppShell> {
   }
 }
 
-/// Calm ambient wash behind the shell: deep teal night or warm cream,
-/// with two soft gold/teal orbs so frosted glass has something to
-/// refract. Painted once; no animation cost.
+/// Living mesh-gradient ambient (phase 9): aurora, violet, coral
+/// and gold drifting slowly behind every screen so the liquid glass
+/// always has colour to refract. Static under reduced motion.
 class _AmbientBackdrop extends StatelessWidget {
   const _AmbientBackdrop({required this.dark, required this.palette});
 
@@ -377,48 +379,6 @@ class _AmbientBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: dark ? palette.ambientDark : palette.ambientLight,
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: -90,
-              right: -70,
-              child: _orb(260, palette.accent.withAlpha(dark ? 44 : 64)),
-            ),
-            Positioned(
-              bottom: 60,
-              left: -110,
-              child: _orb(300, Brand.tealLight.withAlpha(dark ? 52 : 58)),
-            ),
-            Positioned(
-              top: 320,
-              left: -60,
-              child: _orb(180, Brand.teal.withAlpha(dark ? 36 : 40)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _orb(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withAlpha(0)],
-        ),
-      ),
-    );
+    return MeshBackdrop(dark: dark, intensity: dark ? 0.85 : 0.7);
   }
 }

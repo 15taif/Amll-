@@ -5,8 +5,8 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/content_card.dart';
 import '../widgets/glass.dart';
+import '../widgets/mesh_backdrop.dart';
 import '../widgets/motion.dart';
-import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
 
 class FaqScreen extends StatefulWidget {
@@ -43,16 +43,10 @@ class _FaqScreenState extends State<FaqScreen> {
         .toList(growable: false);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 140),
       children: [
-        StretchyTitle(
-          text: ui.navFaq,
-          alignment: Alignment.centerRight,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-        const SizedBox(height: 16),
+        ModernHeader(title: ui.navFaq, count: '${results.length}'),
+        const SizedBox(height: 22),
         SearchBar(
           controller: _controller,
           hintText: ui.searchHint,
@@ -96,7 +90,14 @@ class _FaqScreenState extends State<FaqScreen> {
           for (var i = 0; i < results.length; i++) ...[
             FadeSlideIn(
               index: i,
+              child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: i.isEven ? 0 : 30,
+                start: i.isEven ? 30 : 0,
+              ),
               child: ContentCard(
+              accent: Brand.tileGradient(i + 1).$1,
+              flip: i.isOdd,
               title: results[i].title,
               subtitle: results[i].shortAnswer,
               trailingAction: ValueListenableBuilder<int>(
@@ -130,8 +131,9 @@ class _FaqScreenState extends State<FaqScreen> {
                 );
               },
               ),
+              ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
           ],
       ],
     );

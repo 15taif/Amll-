@@ -697,12 +697,12 @@ class _GlassNavBarState extends State<GlassNavBar>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final appearance = ProgressService.instance.appearancePalette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: GlassSurface(
-        radius: 34,
+        radius: 38,
         blur: true,
         child: SizedBox(
-          height: 68,
+          height: 74,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final itemWidth = constraints.maxWidth / widget.destinations.length;
@@ -802,7 +802,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                             : _lens.velocity.sign;
                         final lensWidth =
                             (itemWidth - inset * 2) * stretch;
-                        final lensHeight = (68 - inset * 2) * squash;
+                        final lensHeight = (74 - inset * 2) * squash;
                         final logicalLeft =
                             clamped * itemWidth + inset -
                                 (lensWidth - (itemWidth - inset * 2)) / 2;
@@ -811,7 +811,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                             : logicalLeft;
                         return Positioned(
                           left: left,
-                          top: inset + (68 - inset * 2 - lensHeight) / 2,
+                          top: inset + (74 - inset * 2 - lensHeight) / 2,
                           width: lensWidth,
                           height: lensHeight,
                           child: Transform(
@@ -954,48 +954,57 @@ class _GlassNavItem extends StatelessWidget {
         onTap: onTap,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedScale(
-              scale: selected && !reducedMotion ? 1.2 : 1,
-              duration: const Duration(milliseconds: 460),
-              curve: Curves.easeOutBack,
-              child: AnimatedSwitcher(
-                duration: reducedMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 320),
-                switchInCurve: Curves.easeOutCubic,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.82, end: 1).animate(animation),
-                    child: child,
+            children: [
+              AnimatedScale(
+                scale: selected && !reducedMotion ? 1.18 : 1,
+                duration: const Duration(milliseconds: 460),
+                curve: Curves.easeOutBack,
+                child: AnimatedSwitcher(
+                  duration: reducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale:
+                          Tween<double>(begin: 0.82, end: 1).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Icon(
+                    selected ? destination.selectedIcon : destination.icon,
+                    key: ValueKey<bool>(selected),
+                    size: 24,
+                    color: foreground,
                   ),
                 ),
-                child: Icon(
-                  selected ? destination.selectedIcon : destination.icon,
-                  key: ValueKey<bool>(selected),
-                  size: 23,
-                  color: foreground,
-                ),
               ),
-            ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutCubic,
-              style: TextStyle(
-                fontFamily: BrandFonts.ui,
-                fontSize: 12.5,
-                height: 1.25,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: foreground,
+              // Modern expanding pill: only the selected tab carries
+              // its label; the rest are calm icons.
+              AnimatedSize(
+                duration: reducedMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 460),
+                curve: Curves.easeOutCubic,
+                child: selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          destination.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontFamily: BrandFonts.ui,
+                            fontSize: 12.5,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                            color: foreground,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
-              child: Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
             ],
           ),
         ),

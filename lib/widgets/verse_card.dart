@@ -17,10 +17,10 @@ class VerseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     return GlassSurface(
-      radius: 28,
+      radius: 38,
       tint: Brand.gold,
       borderColor: Brand.goldLight.withAlpha(150),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -46,7 +46,7 @@ class VerseCard extends StatelessWidget {
             '﴿${verse.text}﴾',
             style: theme.textTheme.titleMedium?.copyWith(
               fontFamily: BrandFonts.verse,
-              fontSize: 20,
+              fontSize: 24,
               height: 2.0,
             ),
           ),

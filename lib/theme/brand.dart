@@ -2,8 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Visual identity of «اكتشف الإسلام»: calm deep teal with warm gold,
-/// matching the generated app icon (gold eight-point star on teal).
+/// Visual identity of «اكتشف الإسلام» (phase 9 redesign): a luminous
+/// night reborn as a living mesh of aurora mint, violet, coral and
+/// gold over deep ink — Marco called the old teal-and-cream look
+/// «كلاسيكي قديم مو عصري», so the palette, shapes and type scale all
+/// broke with it. Organic oversized corners, huge Markazi headlines,
+/// generous air; gold remains the thread of light through it.
 abstract final class Brand {
   static const Color tealDark = Color(0xFF084A40);
   static const Color teal = Color(0xFF0E6B5C);
@@ -27,6 +31,39 @@ abstract final class Brand {
     begin: Alignment.topRight,
     end: Alignment.bottomLeft,
   );
+
+  /// Phase 9 vivid accents over the luminous night.
+  static const Color ink = Color(0xFF04101E);
+  static const Color aurora = Color(0xFF1FD6A4);
+  static const Color violet = Color(0xFF7C6CF0);
+  static const Color coral = Color(0xFFFF8A66);
+  static const Color sky = Color(0xFF3EC6E0);
+  static const Color rose = Color(0xFFF26D9D);
+
+  /// Per-journey / per-tile gradient pairs, cycled by index so no two
+  /// neighbouring cards share a colour story.
+  static const List<(Color, Color)> tileGradients = [
+    (aurora, teal),
+    (violet, Color(0xFF3D348B)),
+    (coral, amber),
+    (sky, Color(0xFF1D6FA5)),
+    (rose, violet),
+    (gold, amber),
+  ];
+
+  static (Color, Color) tileGradient(int index) =>
+      tileGradients[index.abs() % tileGradients.length];
+
+  /// Organic corner language: three huge corners, one tight — cards
+  /// feel grown, not machined. [flip] mirrors for alternating rows.
+  static BorderRadius organicRadius({double big = 38, bool flip = false}) {
+    return BorderRadius.only(
+      topRight: Radius.circular(big),
+      topLeft: Radius.circular(flip ? 14 : big),
+      bottomRight: Radius.circular(flip ? big : 14),
+      bottomLeft: Radius.circular(big),
+    );
+  }
 }
 
 /// Type system (phase 4): «مركزي» Markazi Text everywhere — Marco
@@ -74,7 +111,7 @@ Path eightPointStarPath(Offset center, double halfSide) {
   return path..close();
 }
 
-/// The brand mark: gold eight-point star, teal centre, cream dot —
+/// The brand mark: gradient eight-point star in an aurora orbit ring —
 /// the same motif as the generated app icon.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 56});
@@ -96,11 +133,32 @@ class _BrandMarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final half = size.width / 2;
+    // Orbit ring with a satellite dot: the mark now reads as a small
+    // glowing system, matching the redesigned app icon.
+    canvas.drawCircle(
+      center,
+      half * 0.94,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1, size.width * 0.022)
+        ..color = Brand.aurora.withAlpha(150),
+    );
+    canvas.drawCircle(
+      Offset(center.dx + half * 0.66, center.dy - half * 0.66),
+      half * 0.09,
+      Paint()..color = Brand.coral,
+    );
+    final starRect = Rect.fromCircle(center: center, radius: half * 0.78);
     canvas.drawPath(
       eightPointStarPath(center, half * 0.72),
-      Paint()..color = Brand.gold,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Brand.goldLight, Brand.gold, Brand.coral],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ).createShader(starRect),
     );
-    canvas.drawCircle(center, half * 0.42, Paint()..color = Brand.tealDark);
+    canvas.drawCircle(center, half * 0.42, Paint()..color = Brand.ink);
     canvas.drawCircle(
       center,
       half * 0.42,

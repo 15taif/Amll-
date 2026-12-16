@@ -63,7 +63,8 @@ class AppearanceScreen extends StatelessWidget {
                         StretchyTitle(
                           text: ui.appearanceTitle,
                           alignment: Alignment.centerRight,
-                          style: theme.textTheme.headlineSmall?.copyWith(
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontSize: 36,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -73,18 +74,18 @@ class AppearanceScreen extends StatelessWidget {
                     FadeSlideIn(
                       index: 0,
                       child: GlassSurface(
-                        radius: 32,
+                        radius: 42,
                         blur: true,
-                        padding: const EdgeInsets.all(18),
+                        padding: const EdgeInsets.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // Live sky preview: sun and crescent trade
                             // places as the phase slider moves.
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(34),
                               child: SizedBox(
-                                height: 188,
+                                height: 320,
                                 child: CustomPaint(
                                   painter: _SkyPreviewPainter(
                                     palette: palette,

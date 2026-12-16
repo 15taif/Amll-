@@ -4,9 +4,9 @@ import '../theme/brand.dart';
 import 'glass.dart';
 import 'stretchy_title.dart';
 
-/// A tappable frosted-glass list card for questions and journeys.
-/// Layered translucency instead of real blur (many cards on screen),
-/// soft luminous edge, gentle press compression, stretchy title.
+/// Modern content card (phase 9): organic corners, a saturated
+/// accent blob behind the icon, huge title, and a floating arrow
+/// orb in the thumb corner instead of a plain chevron row.
 class ContentCard extends StatelessWidget {
   const ContentCard({
     super.key,
@@ -16,29 +16,30 @@ class ContentCard extends StatelessWidget {
     this.icon = Icons.help_outline,
     this.progress,
     this.trailingAction,
+    this.accent,
+    this.flip = false,
   });
 
   final String title;
   final String subtitle;
   final VoidCallback onTap;
   final IconData icon;
-
-  /// Optional quiet progress in [0, 1], shown as a glowing glass line.
   final double? progress;
-
-  /// Optional small action (e.g. favourite star) before the chevron.
   final Widget? trailingAction;
+
+  /// Accent colour for the icon blob and arrow orb.
+  final Color? accent;
+
+  /// Mirror the organic corners for alternating rows.
+  final bool flip;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    // Local copies so null checks promote (no redundant `!` needed).
     final progress = this.progress;
     final trailingAction = this.trailingAction;
-    // The card title stretches elastically while pressed (Marco's
-    // request); navigation waits a beat so the stretch is visible,
-    // unless reduced motion is on.
+    final accent = this.accent ?? Brand.aurora;
     final reducedMotion = MediaQuery.of(context).disableAnimations;
     void open() {
       if (reducedMotion) {
@@ -52,66 +53,86 @@ class ContentCard extends StatelessWidget {
       onTap: open,
       semanticLabel: title,
       child: GlassSurface(
-        radius: 28,
+        radius: 36,
+        tint: accent,
+        borderColor: accent.withAlpha(dark ? 110 : 90),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GlassSurface(
-                radius: 22,
-                tint: Brand.teal,
-                shadow: false,
-                child: SizedBox(
-                  width: 46,
-                  height: 46,
-                  child: Icon(
-                    icon,
-                    size: 21,
-                    color: dark ? Brand.goldLight : Brand.tealDark,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      borderRadius: Brand.organicRadius(big: 24, flip: flip),
+                      gradient: LinearGradient(
+                        colors: [accent, Color.lerp(accent, Brand.violet, 0.45)!],
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withAlpha(110),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                          spreadRadius: -6,
+                        ),
+                      ],
+                    ),
+                    child: Icon(icon, size: 25, color: Colors.white),
+                  ),
+                  const Spacer(),
+                  if (trailingAction != null) trailingAction,
+                ],
+              ),
+              const SizedBox(height: 14),
+              StretchyTitle(
+                text: title,
+                alignment: Alignment.centerRight,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  height: 1.45,
+                ),
+              ),
+              if (subtitle.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    height: 1.7,
+                    color: theme.colorScheme.onSurface.withAlpha(205),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Stretchy on press; the surrounding pressable owns
-                    // the tap (and its short delay), so no onTap here.
-                    StretchyTitle(
-                      text: title,
-                      alignment: Alignment.centerRight,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.5,
-                      ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: progress != null
+                        ? GlassProgressBar(value: progress.clamp(0, 1))
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(width: 14),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: accent.withAlpha(dark ? 60 : 44),
+                      border: Border.all(color: accent.withAlpha(150)),
                     ),
-                    if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          height: 1.65,
-                          color: theme.colorScheme.onSurface.withAlpha(215),
-                        ),
-                      ),
-                    ],
-                    if (progress != null) ...[
-                      const SizedBox(height: 10),
-                      GlassProgressBar(value: progress.clamp(0, 1)),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              if (trailingAction != null) trailingAction,
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Icon(
-                  Icons.chevron_right,
-                  color: dark ? Brand.goldLight : Brand.goldDark,
-                ),
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: 19,
+                      color: dark ? Brand.cream : Brand.tealDark,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
