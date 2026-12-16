@@ -22,7 +22,7 @@ env:
 jobs:
   ios-unsigned-ipa:
     name: iOS unsigned IPA
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - name: Check out
         uses: actions/checkout@v4
