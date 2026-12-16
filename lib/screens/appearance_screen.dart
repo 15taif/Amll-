@@ -11,12 +11,10 @@ import '../widgets/jelly_slider.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
-/// «المظهر» (phase 10 gallery): white canvas, huge near-black
-/// title, live sky preview framed at 28px, blue jelly sliders.
-/// Dawn→night, softness and warmth change the framed scenes and
-/// the liquid glass over them only — the gallery itself stays
-/// white whatever the phase, including automatic mode. Choices
-/// persist locally in ProgressService.
+/// «المظهر» (phase 11): calm night canvas, clear title, live sky
+/// preview, matte-gold jelly sliders. Dawn→night, softness and
+/// warmth change the scenes and glass, and tint the page
+/// background gently. Choices persist locally in ProgressService.
 class AppearanceScreen extends StatelessWidget {
   const AppearanceScreen({super.key, required this.ui});
 
@@ -49,7 +47,7 @@ class AppearanceScreen extends StatelessWidget {
                           text: ui.appearanceTitle,
                           alignment: Alignment.centerRight,
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: 40,
+                            fontSize: 32,
                             fontWeight: FontWeight.w600,
                             color: Brand.textInk,
                           ),
@@ -70,7 +68,7 @@ class AppearanceScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(Brand.cardRadius),
                               child: SizedBox(
-                                height: 320,
+                                height: 260,
                                 child: CustomPaint(
                                   painter: _SkyPreviewPainter(
                                     palette: palette,
@@ -151,8 +149,6 @@ class AppearanceScreen extends StatelessWidget {
                             const SizedBox(height: 14),
                             GlassSurface(
                                 radius: Brand.cardRadius,
-                                tint: Brand.band,
-                                borderColor: Brand.band,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 12,
@@ -188,7 +184,7 @@ class AppearanceScreen extends StatelessWidget {
                                     ),
                                     Switch.adaptive(
                                       value: progress.appearanceAuto,
-                                      activeColor: Colors.white,
+                                      activeColor: Brand.nightDeep,
                                       activeTrackColor: Brand.primaryBlue,
                                       onChanged: progress.setAppearanceAuto,
                                     ),
@@ -204,9 +200,7 @@ class AppearanceScreen extends StatelessWidget {
                       index: 1,
                       child: GlassSurface(
                         radius: Brand.cardRadius,
-                        tint: Brand.band,
-                        borderColor: Brand.band,
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(20),
                         child: Text(
                           ui.appearanceNote,
                           style: theme.textTheme.bodyLarge?.copyWith(

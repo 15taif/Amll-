@@ -3,15 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../theme/brand.dart';
 import 'glass.dart';
-import 'liquid_glass.dart';
 
-/// Primary conversion button (phase 10, Refero): one saturated
-/// blue #0071e3 pill, flat, white label, jelly press. The old
-/// metallic-gold identity retired to a small light inside scenes;
-/// class names kept so call sites stay stable. The circular
-/// variant floats over lesson scenes and keeps its liquid rim.
+/// Primary action button (phase 11, matte): Marco said the buttons
+/// were far too shiny («الأزرار مره لماعه»), so the metallic sheen,
+/// travelling reflection and liquid rim are gone from buttons. One
+/// flat matte-gold surface, a thin quiet border, dark readable
+/// label, and only the light jelly press motion remains. Class
+/// names kept so call sites stay stable.
 
-class MetallicGoldButton extends StatefulWidget {
+class MetallicGoldButton extends StatelessWidget {
   const MetallicGoldButton({
     super.key,
     required this.label,
@@ -26,75 +26,40 @@ class MetallicGoldButton extends StatefulWidget {
   final bool expand;
 
   @override
-  State<MetallicGoldButton> createState() => _MetallicGoldButtonState();
-}
-
-class _MetallicGoldButtonState extends State<MetallicGoldButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sheen = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 7),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduced = MediaQuery.of(context).disableAnimations;
-    if (reduced) {
-      _sheen.stop();
-      _sheen.value = 0.35;
-    } else if (!_sheen.isAnimating) {
-      _sheen.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _sheen.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final enabled = widget.onPressed != null;
+    final enabled = onPressed != null;
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: GlassPressable(
         onTap: enabled
             ? () {
                 HapticFeedback.selectionClick();
-                widget.onPressed!();
+                onPressed!();
               }
             : null,
-        semanticLabel: widget.label,
-        pressedScale: 0.965,
-        child: AnimatedBuilder(
-          animation: _sheen,
-          builder: (context, child) => _GoldSurface(
-            sheen: _sheen.value,
-            radius: 999,
-            child: child!,
-          ),
+        semanticLabel: label,
+        pressedScale: 0.97,
+        child: _MatteGoldSurface(
+          radius: 999,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Row(
-              mainAxisSize:
-                  widget.expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (widget.icon != null) ...[
-                  Icon(widget.icon, size: 20, color: Colors.white),
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: Brand.nightDeep),
                   const SizedBox(width: 9),
                 ],
                 Flexible(
                   child: Text(
-                    widget.label,
+                    label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: BrandFonts.ui,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                      color: Brand.nightDeep,
+                      fontWeight: FontWeight.w700,
                       fontSize: 17,
                       height: 1.4,
                     ),
@@ -109,8 +74,8 @@ class _MetallicGoldButtonState extends State<MetallicGoldButton>
   }
 }
 
-/// Circular blue icon button (lesson play/pause, over scene).
-class MetallicGoldIconButton extends StatefulWidget {
+/// Circular matte-gold icon button (lesson play/pause, over scene).
+class MetallicGoldIconButton extends StatelessWidget {
   const MetallicGoldIconButton({
     super.key,
     required this.icon,
@@ -127,73 +92,33 @@ class MetallicGoldIconButton extends StatefulWidget {
   final double iconSize;
 
   @override
-  State<MetallicGoldIconButton> createState() =>
-      _MetallicGoldIconButtonState();
-}
-
-class _MetallicGoldIconButtonState extends State<MetallicGoldIconButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sheen = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduced = MediaQuery.of(context).disableAnimations;
-    if (reduced) {
-      _sheen.stop();
-      _sheen.value = 0.35;
-    } else if (!_sheen.isAnimating) {
-      _sheen.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _sheen.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return GlassPressable(
-      onTap: widget.onPressed == null
+      onTap: onPressed == null
           ? null
           : () {
               HapticFeedback.selectionClick();
-              widget.onPressed!();
+              onPressed!();
             },
-      semanticLabel: widget.tooltip,
-      pressedScale: 0.94,
-      child: AnimatedBuilder(
-        animation: _sheen,
-        builder: (context, child) => _GoldSurface(
-          sheen: _sheen.value,
-          radius: widget.size / 2,
-          child: child!,
-        ),
+      semanticLabel: tooltip,
+      pressedScale: 0.95,
+      child: _MatteGoldSurface(
+        radius: size / 2,
         child: SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: Icon(widget.icon, size: widget.iconSize, color: Colors.white),
+          width: size,
+          height: size,
+          child: Icon(icon, size: iconSize, color: Brand.nightDeep),
         ),
       ),
     );
   }
 }
 
-/// Flat blue surface; [sheen] only breathes the liquid rim
-/// intensity over scenes — no metallic gradient, no shadow.
-class _GoldSurface extends StatelessWidget {
-  const _GoldSurface({
-    required this.sheen,
-    required this.radius,
-    required this.child,
-  });
+/// Flat matte gold: solid soft colour, thin border, no gradient,
+/// no sheen, no glow, only a whisper of shadow.
+class _MatteGoldSurface extends StatelessWidget {
+  const _MatteGoldSurface({required this.radius, required this.child});
 
-  final double sheen;
   final double radius;
   final Widget child;
 
@@ -202,23 +127,18 @@ class _GoldSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        color: Brand.primaryBlue,
+        color: Brand.matteGold,
+        border: Border.all(color: Brand.goldLight.withAlpha(90)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(46),
+            blurRadius: 14,
+            spreadRadius: -6,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: Stack(
-          children: [
-            child,
-            Positioned.fill(
-              child: LiquidGlassEdge(
-                radius: radius,
-                intensity: 0.35 + sheen * 0.3,
-                tint: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: child,
     );
   }
 }

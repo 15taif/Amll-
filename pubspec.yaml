@@ -1,7 +1,7 @@
 name: discover_islam
 description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
 publish_to: "none"
-version: 1.0.0+14
+version: 1.1.0+15
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

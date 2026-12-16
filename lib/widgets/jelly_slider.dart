@@ -185,7 +185,7 @@ class _JellySliderState extends State<JellySlider>
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
                             color: dark
-                                ? Colors.white.withAlpha(30)
+                                ? Colors.white.withAlpha(22)
                                 : Brand.band,
                           ),
                         ),
@@ -204,8 +204,8 @@ class _JellySliderState extends State<JellySlider>
                           ),
                         ),
                       ),
-                      // Jelly blob thumb: glassy, luminous edge, soft
-                      // highlight, stretches with drag velocity.
+                      // Jelly blob thumb: matte cream, thin border,
+                      // stretches with drag velocity (phase 11).
                       Positioned(
                         left: physicalCenter - thumbWidth / 2,
                         top: (widget.height - thumbHeight) / 2,
@@ -214,10 +214,10 @@ class _JellySliderState extends State<JellySlider>
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            color: Colors.white,
+                            color: Brand.cream,
                             border: Border.all(
-                              color: active.withAlpha(_dragging ? 255 : 160),
-                              width: 1.6,
+                              color: active.withAlpha(_dragging ? 200 : 120),
+                              width: 1.2,
                             ),
                           ),
                           child: Align(
@@ -227,7 +227,7 @@ class _JellySliderState extends State<JellySlider>
                               height: 3.5,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
-                                color: active.withAlpha(120),
+                                color: active.withAlpha(45),
                               ),
                             ),
                           ),

@@ -9,9 +9,8 @@ import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import '../widgets/verse_card.dart';
 
-/// Question detail (phase 10 gallery): huge near-black question on
-/// white, night scene framed at 28px beneath it with floating
-/// liquid-glass back/favourite orbs, flat answer card below.
+/// Question detail (phase 11): clear moderate question on calm
+/// night, framed scene, matte glass back/favourite, answer card.
 class QuestionDetailScreen extends StatelessWidget {
   const QuestionDetailScreen({
     super.key,
@@ -64,12 +63,12 @@ class QuestionDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 36),
+            const SizedBox(height: 26),
             StretchyTitle(
               text: question.title,
               alignment: Alignment.centerRight,
               style: theme.textTheme.displaySmall?.copyWith(
-                fontSize: 44,
+                fontSize: 34,
                 color: Brand.textInk,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
@@ -79,7 +78,7 @@ class QuestionDetailScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(Brand.cardRadius),
               child: SizedBox(
-                height: 340,
+                height: 280,
                 width: double.infinity,
                 child: AnimatedVisual(
                   variant: question.visual,
@@ -97,13 +96,11 @@ class QuestionDetailScreen extends StatelessWidget {
             FadeSlideIn(
               child: GlassSurface(
                 radius: Brand.cardRadius,
-                tint: Brand.band,
-                borderColor: Brand.band,
-                padding: const EdgeInsets.all(28),
+                padding: const EdgeInsets.all(22),
                 child: Text(
                   question.shortAnswer,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 26,
+                    fontSize: 24,
                     height: 1.75,
                     fontWeight: FontWeight.w600,
                     color: Brand.textInk,
@@ -111,7 +108,7 @@ class QuestionDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 36),
+            const SizedBox(height: 26),
             for (var i = 0; i < question.body.length; i++) ...[
               FadeSlideIn(
                 index: i + 1,

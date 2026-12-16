@@ -4,15 +4,14 @@ import 'package:flutter/material.dart';
 
 import 'brand.dart';
 
-/// Live appearance system (phase 7, gallery interaction phase 10):
-/// dawn→sunset→night, softness and warmth drive the framed night
-/// scenes (sky, stars, sun/crescent) and the liquid glass floating
-/// over them (blur, corner boost, shadow). They deliberately do
-/// NOT tint the browsing gallery: white / #f5f5f7, near-black type
-/// and the single blue stay constant at every phase, including
-/// automatic mode, so the default never breaks the light gallery.
-/// Warmth shifts scene light between cool silver-teal and amber;
-/// gold remains a small light inside scenes, never a button colour.
+/// Live appearance system (phase 7, balanced phase 11):
+/// dawn→sunset→night, softness and warmth drive the night scenes
+/// (sky, stars, sun/crescent), the liquid glass floating over them
+/// (blur, corner boost, shadow) and — gently, a whisper only — the
+/// page background gradient. The browsing identity stays calm
+/// night ink with matte gold and muted mint at every phase,
+/// including automatic mode. Warmth shifts scene light between
+/// cool silver-teal and amber.
 
 class AppearancePalette {
   const AppearancePalette({
@@ -45,8 +44,8 @@ class AppearancePalette {
   final Color accent;
   final Color accentLight;
 
-  /// Legacy ambient stops, retained for API stability; the phase-10
-  /// gallery canvas no longer paints them.
+  /// Ambient stops: the backdrop blends a little of these into the
+  /// night ink (phase 11); scenes use them more fully.
   final List<Color> ambientDark;
   final List<Color> ambientLight;
 

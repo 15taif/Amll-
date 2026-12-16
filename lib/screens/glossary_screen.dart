@@ -7,9 +7,8 @@ import '../widgets/mesh_backdrop.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
-/// Glossary (phase 10 gallery): flat white 28px tiles, term huge
-/// in near-black, transliteration as a quiet band pill in link
-/// blue, definition unfolding on tap.
+/// Glossary (phase 11): calm dark tiles, clear term, mint
+/// transliteration pill, definition unfolding on tap.
 class GlossaryScreen extends StatelessWidget {
   const GlossaryScreen({super.key, required this.content});
 
@@ -60,7 +59,7 @@ class _TermTileState extends State<_TermTile> {
       selected: _open,
       child: GlassSurface(
         radius: Brand.cardRadius,
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -71,7 +70,7 @@ class _TermTileState extends State<_TermTile> {
                     text: widget.item.term,
                     alignment: Alignment.centerRight,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      fontSize: 32,
+                      fontSize: 28,
                       fontWeight: FontWeight.w600,
                       height: 1.35,
                       color: Brand.textInk,

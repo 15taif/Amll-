@@ -8,16 +8,16 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import 'liquid_glass.dart';
 
-/// Surface system (phase 10, Refero gallery): browsing surfaces are
-/// flat white / #f5f5f7 with 28px corners and no shadow or gradient;
-/// liquid glass survives only where it belongs — the floating nav
-/// capsule and controls floating over the framed night scenes
-/// (GlassTone.dark / blur), with real backdrop blur, refracting rim
-/// and jelly press. One blue (#0071e3) marks selected/active states.
+/// Surface system (phase 11, balanced matte night): dark soft-glass
+/// cards with 24px corners, thin transparent borders and very light
+/// shadows; liquid glass survives only on the floating nav capsule
+/// and controls over scenes, and even there the rim/sheen is kept
+/// to a quiet minimum — Marco found the buttons far too shiny.
+/// Matte gold marks selected/active states, muted mint quiet icons.
 
 /// Which backdrop a glass surface sits on.
 enum GlassTone {
-  /// Flat gallery surface (white, 28px, no shadow).
+  /// Dark soft-glass browsing surface (24px, hairline border).
   auto,
 
   /// Always over a dark luminous scene (lessons, adhkar, header).
@@ -43,19 +43,19 @@ class _GlassPalette {
     if (dark) {
       return _GlassPalette(
         fill: [
-          Colors.white.withAlpha(38),
-          Colors.white.withAlpha(18),
-          Brand.nightDeep.withAlpha(72),
+          Colors.white.withAlpha(26),
+          Colors.white.withAlpha(14),
+          Brand.nightDeep.withAlpha(64),
         ],
-        edge: Colors.white.withAlpha(96),
-        shadow: Colors.black.withAlpha(88),
-        highlight: Colors.white.withAlpha(52),
+        edge: Colors.white.withAlpha(42),
+        shadow: Colors.black.withAlpha(60),
+        highlight: Colors.white.withAlpha(18),
       );
     }
     return const _GlassPalette(
-      fill: [Brand.gallery, Brand.gallery, Brand.gallery],
-      edge: Color(0xFFE8E8ED),
-      shadow: Colors.transparent,
+      fill: [Brand.band, Brand.band, Brand.band],
+      edge: Brand.hairline,
+      shadow: Color(0x2E000000),
       highlight: Colors.transparent,
     );
   }
@@ -115,13 +115,13 @@ class GlassSurface extends StatelessWidget {
                 Color.alphaBlend(tint!.withAlpha(30), palette.fill[1]),
                 palette.fill[2],
               ]
-            // Flat selected state: solid blue, no wash.
+            // Matte selected state: solid soft tint, no wash/glow.
             : [tint!, tint!, tint!];
     Widget panel = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        // Browsing: flat gallery fill, no gradient, no shadow.
-        // Over scenes: layered translucency + soft shadow (glass).
+        // Browsing: matte dark fill. Over scenes: layered
+        // translucency + soft shadow (glass).
         color: overScene ? null : fill.first,
         gradient: overScene
             ? LinearGradient(
@@ -134,13 +134,13 @@ class GlassSurface extends StatelessWidget {
           color: borderColor ?? palette.edge,
           width: overScene ? 1.1 : 1,
         ),
-        boxShadow: shadow && overScene
+        boxShadow: shadow
             ? [
                 BoxShadow(
                   color: palette.shadow,
-                  blurRadius: appearance.shadowBlur,
-                  spreadRadius: -6,
-                  offset: const Offset(0, 12),
+                  blurRadius: overScene ? appearance.shadowBlur : 18,
+                  spreadRadius: -8,
+                  offset: Offset(0, overScene ? 12 : 6),
                 ),
               ]
             : null,
@@ -169,11 +169,12 @@ class GlassSurface extends StatelessWidget {
           if (padding == null) child else Padding(padding: padding!, child: child),
           // Liquid edge over the content, like real glass: refracting
           // rim and travelling sheen, flaring under the finger.
+          // Matte rule (phase 11): any surviving rim is a whisper.
           if (liquid ?? blur)
             Positioned.fill(
               child: LiquidGlassEdge(
                 radius: effectiveRadius,
-                intensity: blur ? 1 : 0.55,
+                intensity: blur ? 0.28 : 0.15,
               ),
             ),
         ],
@@ -377,7 +378,7 @@ class GlassIconButton extends StatelessWidget {
     final dark =
         tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
     final foreground = active
-        ? (dark ? Colors.white : Brand.linkBlue)
+        ? Brand.nightDeep
         : dark
             ? Brand.cream
             : Brand.textInk;
@@ -393,8 +394,8 @@ class GlassIconButton extends StatelessWidget {
         borderColor: active
             ? Brand.primaryBlue
             : dark
-                ? Colors.white.withAlpha(84)
-                : const Color(0xFFE8E8ED),
+                ? Colors.white.withAlpha(48)
+                : Brand.hairline,
         child: SizedBox(
           width: size,
           height: size,
@@ -429,7 +430,7 @@ class GlassPillButton extends StatelessWidget {
     final dark =
         tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
     final foreground = active
-        ? Colors.white
+        ? Brand.nightDeep
         : dark
             ? Brand.cream
             : Theme.of(context).colorScheme.onSurface;
@@ -445,7 +446,7 @@ class GlassPillButton extends StatelessWidget {
           blur: blur,
           tone: tone,
           tint: active ? Brand.primaryBlue : null,
-          borderColor: active ? Brand.primaryBlue : Colors.white.withAlpha(96),
+          borderColor: active ? Brand.primaryBlue : Colors.white.withAlpha(48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -494,7 +495,7 @@ class GlassChip extends StatelessWidget {
     final dark =
         tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
     final foreground = selected
-        ? Colors.white
+        ? Brand.nightDeep
         : dark
             ? Brand.cream
             : Theme.of(context).colorScheme.onSurface;
@@ -510,10 +511,10 @@ class GlassChip extends StatelessWidget {
         curve: Curves.easeOutCubic,
         child: GlassSurface(
           radius: 999,
-          liquid: true,
+          liquid: false,
           tone: tone,
           tint: selected ? Brand.primaryBlue : null,
-          borderColor: selected ? Brand.primaryBlue : const Color(0xFFE8E8ED),
+          borderColor: selected ? Brand.primaryBlue : Brand.hairline,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -570,11 +571,11 @@ class GlassProgressBar extends StatelessWidget {
           height: height,
           decoration: BoxDecoration(
             color: dark
-                ? Colors.white.withAlpha(34)
-                : const Color(0xFFE8E8ED),
+                ? Colors.white.withAlpha(26)
+                : Brand.hairline,
             borderRadius: BorderRadius.circular(height),
             border: Border.all(
-              color: Colors.white.withAlpha(dark ? 44 : 90),
+              color: Colors.white.withAlpha(dark ? 30 : 40),
               width: 0.7,
             ),
           ),
@@ -590,7 +591,7 @@ class GlassProgressBar extends StatelessWidget {
                 widthFactor: animated,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: dark ? Brand.goldLight : Brand.primaryBlue,
+                    color: Brand.matteGold,
                     borderRadius: BorderRadius.circular(height),
                   ),
                   child: SizedBox(height: height),
@@ -838,20 +839,20 @@ class _GlassNavBarState extends State<GlassNavBar>
                                   borderRadius: BorderRadius.circular(28),
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.white.withAlpha(150),
-                                      Brand.primaryBlue.withAlpha(46),
-                                      Brand.primaryBlue.withAlpha(28),
+                                      Colors.white.withAlpha(52),
+                                      Brand.primaryBlue.withAlpha(36),
+                                      Brand.primaryBlue.withAlpha(22),
                                     ],
                                     begin: Alignment.topRight,
                                     end: Alignment.bottomLeft,
                                   ),
                                   border: Border.all(
-                                    color: Colors.white.withAlpha(205),
-                                    width: 1.1,
+                                    color: Colors.white.withAlpha(90),
+                                    width: 1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Brand.primaryBlue.withAlpha(70),
+                                      color: Brand.primaryBlue.withAlpha(28),
                                       blurRadius: 18,
                                       spreadRadius: -4,
                                       offset: const Offset(0, 6),
@@ -868,7 +869,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(999),
-                                          color: Colors.white.withAlpha(185),
+                                          color: Colors.white.withAlpha(70),
                                         ),
                                       ),
                                     ),
@@ -876,7 +877,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                                     const Positioned.fill(
                                       child: LiquidGlassEdge(
                                         radius: 28,
-                                        intensity: 1.15,
+                                        intensity: 0.35,
                                       ),
                                     ),
                                   ],
@@ -936,7 +937,7 @@ class _GlassNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = selected
-        ? Brand.linkBlue
+        ? Brand.goldLight
         : Brand.textSecondary;
     return Semantics(
       button: true,
@@ -952,7 +953,7 @@ class _GlassNavItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedScale(
-                scale: selected && !reducedMotion ? 1.18 : 1,
+                scale: selected && !reducedMotion ? 1.08 : 1,
                 duration: const Duration(milliseconds: 460),
                 curve: Curves.easeOutBack,
                 child: AnimatedSwitcher(
@@ -971,35 +972,28 @@ class _GlassNavItem extends StatelessWidget {
                   child: Icon(
                     selected ? destination.selectedIcon : destination.icon,
                     key: ValueKey<bool>(selected),
-                    size: 24,
+                    size: 22,
                     color: foreground,
                   ),
                 ),
               ),
-              // Modern expanding pill: only the selected tab carries
-              // its label; the rest are calm icons.
-              AnimatedSize(
-                duration: reducedMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 460),
-                curve: Curves.easeOutCubic,
-                child: selected
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          destination.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontFamily: BrandFonts.ui,
-                            fontSize: 12.5,
-                            height: 1.25,
-                            fontWeight: FontWeight.w800,
-                            color: foreground,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+              // Phase 11: every tab keeps a clear small label.
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: BrandFonts.ui,
+                    fontSize: 11.5,
+                    height: 1.25,
+                    fontWeight:
+                        selected ? FontWeight.w700 : FontWeight.w500,
+                    color: foreground,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1038,7 +1032,7 @@ Future<void> showGlassSheet({
                   width: 44,
                   height: 4.5,
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(120),
+                    color: Colors.white.withAlpha(70),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

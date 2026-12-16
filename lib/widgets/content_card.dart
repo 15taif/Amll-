@@ -4,9 +4,8 @@ import '../theme/brand.dart';
 import 'glass.dart';
 import 'stretchy_title.dart';
 
-/// Gallery content card (phase 10): flat white, 28px corners, no
-/// shadow or gradient; quiet band icon disc in link blue and a
-/// text-blue arrow in the thumb corner.
+/// Content card (phase 11): matte dark soft-glass, 24px corners,
+/// hairline border, quiet mint icon disc and thumb-corner arrow.
 class ContentCard extends StatelessWidget {
   const ContentCard({
     super.key,
@@ -54,7 +53,7 @@ class ContentCard extends StatelessWidget {
       child: GlassSurface(
         radius: Brand.cardRadius,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -62,8 +61,8 @@ class ContentCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 54,
-                    height: 54,
+                    width: 48,
+                    height: 48,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: Brand.band,
@@ -79,7 +78,7 @@ class ContentCard extends StatelessWidget {
                 text: title,
                 alignment: Alignment.centerRight,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: 27,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                   height: 1.45,
                 ),

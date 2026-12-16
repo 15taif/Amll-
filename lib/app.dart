@@ -39,9 +39,9 @@ class DiscoverIslamApp extends StatelessWidget {
             ],
             theme: _buildTheme(),
             darkTheme: _buildTheme(),
-            // Phase 10 gallery is always light; appearance dawn→night
-            // changes the framed scenes, not the gallery canvas.
-            themeMode: ThemeMode.light,
+            // Phase 11 balanced night identity is always dark;
+            // appearance dawn→night gently tints scenes/background.
+            themeMode: ThemeMode.dark,
             home: const _ContentGate(),
         );
       },
@@ -49,15 +49,14 @@ class DiscoverIslamApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme() {
-    // Refero gallery (phase 10): white canvas, #f5f5f7 bands, one
-    // saturated blue for conversion, link blue for text actions,
-    // flat 28px cards with no shadow. [palette] (dawn→night) drives
-    // the framed scenes only, so the gallery never darkens.
-    const scheme = ColorScheme.light(
+    // Balanced night (phase 11): deep ink canvas, dark soft-glass
+    // surfaces, matte gold for the one primary action, muted mint
+    // for links/quiet icons, hairline borders, very light shadows.
+    const scheme = ColorScheme.dark(
       primary: Brand.primaryBlue,
-      onPrimary: Colors.white,
+      onPrimary: Brand.nightDeep,
       secondary: Brand.linkBlue,
-      onSecondary: Colors.white,
+      onSecondary: Brand.nightDeep,
       secondaryContainer: Brand.band,
       onSecondaryContainer: Brand.textInk,
       tertiary: Brand.linkBlue,
@@ -65,8 +64,8 @@ class DiscoverIslamApp extends StatelessWidget {
       onSurface: Brand.textInk,
       surfaceContainerHighest: Brand.band,
       onSurfaceVariant: Brand.textSecondary,
-      outline: Color(0xFFD2D2D7),
-      outlineVariant: Color(0xFFE8E8ED),
+      outline: Color(0xFF2A3B47),
+      outlineVariant: Brand.hairline,
     );
     final baseText = ThemeData(colorScheme: scheme, useMaterial3: true)
         .textTheme
@@ -75,9 +74,9 @@ class DiscoverIslamApp extends StatelessWidget {
           bodyColor: Brand.textInk,
           displayColor: Brand.textInk,
         );
-    // Editorial scale: hero up to 80/600, headings 40/600, body
-    // 17/400. Markazi reads small, so sizes sit above Material
-    // defaults; no letter-spacing (it would disconnect Arabic).
+    // Balanced scale (phase 11): clear but not giant — hero ~46,
+    // section headings ~32, body 17/400. Markazi reads small, so
+    // sizes sit above Material defaults; no letter-spacing.
     TextStyle heading(TextStyle? style, double size) =>
         (style ?? const TextStyle()).copyWith(
           fontFamily: BrandFonts.heading,
@@ -91,13 +90,13 @@ class DiscoverIslamApp extends StatelessWidget {
       useMaterial3: true,
       fontFamily: BrandFonts.ui,
       textTheme: baseText.copyWith(
-        displayLarge: heading(baseText.displayLarge, 72),
-        displayMedium: heading(baseText.displayMedium, 56),
-        displaySmall: heading(baseText.displaySmall, 44),
-        headlineLarge: heading(baseText.headlineLarge, 40),
-        headlineMedium: heading(baseText.headlineMedium, 36),
-        headlineSmall: heading(baseText.headlineSmall, 30),
-        titleLarge: heading(baseText.titleLarge, 26),
+        displayLarge: heading(baseText.displayLarge, 52),
+        displayMedium: heading(baseText.displayMedium, 44),
+        displaySmall: heading(baseText.displaySmall, 36),
+        headlineLarge: heading(baseText.headlineLarge, 32),
+        headlineMedium: heading(baseText.headlineMedium, 30),
+        headlineSmall: heading(baseText.headlineSmall, 26),
+        titleLarge: heading(baseText.titleLarge, 24),
         titleMedium: baseText.titleMedium?.copyWith(
           fontSize: 20,
           fontWeight: FontWeight.w600,
@@ -137,7 +136,7 @@ class DiscoverIslamApp extends StatelessWidget {
       ),
       cardTheme: CardTheme(
         elevation: 0,
-        color: Brand.gallery,
+        color: Brand.band,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
         ),
@@ -145,7 +144,7 @@ class DiscoverIslamApp extends StatelessWidget {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: Brand.primaryBlue,
-          foregroundColor: Colors.white,
+          foregroundColor: Brand.nightDeep,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -156,7 +155,7 @@ class DiscoverIslamApp extends StatelessWidget {
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
-          side: const BorderSide(color: Color(0xFFE8E8ED)),
+          side: const BorderSide(color: Brand.hairline),
         ),
         backgroundColor: Brand.band,
         selectedColor: Brand.primaryBlue,
@@ -170,7 +169,7 @@ class DiscoverIslamApp extends StatelessWidget {
           fontFamily: BrandFonts.ui,
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: Brand.nightDeep,
         ),
         showCheckmark: false,
       ),
@@ -191,7 +190,7 @@ class DiscoverIslamApp extends StatelessWidget {
         elevation: 0,
       ),
       dialogTheme: DialogTheme(
-        backgroundColor: Brand.gallery,
+        backgroundColor: Brand.band,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
@@ -200,7 +199,7 @@ class DiscoverIslamApp extends StatelessWidget {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Brand.linkBlue,
-          side: const BorderSide(color: Color(0xFFD2D2D7)),
+          side: const BorderSide(color: Color(0xFF2A3B47)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -215,7 +214,7 @@ class DiscoverIslamApp extends StatelessWidget {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: Brand.primaryBlue.withAlpha(28),
+        indicatorColor: Brand.primaryBlue.withAlpha(36),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontFamily: BrandFonts.ui,
@@ -224,7 +223,7 @@ class DiscoverIslamApp extends StatelessWidget {
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? Brand.linkBlue
+                ? Brand.goldLight
                 : Brand.textSecondary,
           ),
         ),
@@ -233,17 +232,17 @@ class DiscoverIslamApp extends StatelessWidget {
         color: Brand.primaryBlue,
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        thumbColor: const WidgetStatePropertyAll(Brand.cream),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? Brand.primaryBlue
-              : const Color(0xFFE8E8ED),
+              : const Color(0xFF2A3B47),
         ),
       ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: Brand.primaryBlue,
-        thumbColor: Brand.primaryBlue,
-        inactiveTrackColor: Color(0xFFE8E8ED),
+        thumbColor: Brand.cream,
+        inactiveTrackColor: Color(0xFF2A3B47),
       ),
     );
   }
@@ -283,15 +282,12 @@ class _ContentGateState extends State<_ContentGate> {
           if (!_introDone) {
             return Scaffold(
               backgroundColor: Brand.gallery,
-              body: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Brand.cardRadius),
-                  child: FloatingQuranIntro(
-                    onDone: () {
-                      if (mounted) setState(() => _introDone = true);
-                    },
-                  ),
+              body: ClipRRect(
+                  borderRadius: BorderRadius.zero,
+                child: FloatingQuranIntro(
+                  onDone: () {
+                    if (mounted) setState(() => _introDone = true);
+                  },
                 ),
               ),
             );
@@ -354,8 +350,8 @@ class _AppShellState extends State<_AppShell> {
     return Scaffold(
       body: Stack(
         children: [
-          // Flat gallery canvas: white over a #f5f5f7 band. Colour
-          // comes from the framed scenes, not the backdrop.
+          // Calm night canvas: one subtle gradient, gently tinted
+          // by the appearance phase.
           Positioned.fill(
             child: const _AmbientBackdrop(),
           ),
@@ -433,9 +429,8 @@ class _AppShellState extends State<_AppShell> {
   }
 }
 
-/// Flat gallery ambient (phase 10): white / #f5f5f7 bands behind
-/// every browsing screen. The floating glass nav still refracts
-/// the content scrolling beneath it.
+/// Calm night ambient (phase 11) behind every browsing screen.
+/// The floating glass nav still blurs content scrolling beneath.
 class _AmbientBackdrop extends StatelessWidget {
   const _AmbientBackdrop();
 

@@ -7,8 +7,8 @@ import '../widgets/animated_visual.dart';
 import '../widgets/mesh_backdrop.dart';
 import '../widgets/motion.dart';
 
-/// Learn more (phase 10 gallery): framed night scene, flat white
-/// numbered steps with link-blue numerals, band note card.
+/// Learn more (phase 11): framed night scene, calm dark numbered
+/// steps with mint numerals, quiet note card.
 class LearnMoreScreen extends StatelessWidget {
   const LearnMoreScreen({super.key, required this.content});
 
@@ -30,7 +30,7 @@ class LearnMoreScreen extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(Brand.cardRadius),
                 child: const SizedBox(
-                  height: 300,
+                  height: 240,
                   width: double.infinity,
                   child: AnimatedVisual(
                     variant: 'star',
@@ -39,8 +39,8 @@ class LearnMoreScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 36),
-              const BrandMark(size: 64),
+              const SizedBox(height: 26),
+              const BrandMark(size: 52),
               const SizedBox(height: 20),
               for (var i = 0; i < learnMore.body.length; i++) ...[
                 Text(
@@ -56,7 +56,7 @@ class LearnMoreScreen extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 56),
+        const SizedBox(height: 36),
         for (var i = 0; i < learnMore.suggestions.length; i++) ...[
           FadeSlideIn(
             index: i + 1,
@@ -104,9 +104,7 @@ class LearnMoreScreen extends StatelessWidget {
           const SizedBox(height: 8),
           GlassSurface(
             radius: Brand.cardRadius,
-            tint: Brand.band,
-            borderColor: Brand.band,
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

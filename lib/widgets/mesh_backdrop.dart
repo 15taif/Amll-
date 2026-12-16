@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import 'stretchy_title.dart';
 
-/// Gallery backdrop (phase 10, Refero system): the browsing canvas is
-/// flat white with a calm #f5f5f7 band — no mesh, no gradient, no
-/// motion. Colour enters only through the framed night scenes.
-/// The old class name/API is kept so call sites stay stable; [dark]
-/// and [intensity] are accepted and ignored.
+/// Calm night backdrop (phase 11): one very subtle vertical
+/// gradient over deep ink, gently warmed/cooled by the appearance
+/// phase (dawn→night tints the background a little, never a bright
+/// wash). No mesh blobs, no motion. The old class name/API is kept
+/// so call sites stay stable; [dark] and [intensity] are ignored.
 class MeshBackdrop extends StatelessWidget {
   const MeshBackdrop({super.key, this.dark = true, this.intensity = 1});
 
@@ -16,15 +17,20 @@ class MeshBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const RepaintBoundary(
-      child: ColoredBox(
-        color: Brand.gallery,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: FractionallySizedBox(
-            heightFactor: 0.42,
-            widthFactor: 1,
-            child: ColoredBox(color: Brand.band),
+    final palette = ProgressService.instance.appearancePalette;
+    // Blend only a whisper of the phase colour into the ink so the
+    // background breathes with dawn→night without ever brightening.
+    final top = Color.lerp(Brand.gallery, palette.ambientDark.first, 0.38)!;
+    final bottom =
+        Color.lerp(Brand.gallery, palette.ambientDark.last, 0.25)!;
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [top, Brand.gallery, bottom],
+            stops: const [0, 0.55, 1],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
         ),
       ),
@@ -32,10 +38,9 @@ class MeshBackdrop extends StatelessWidget {
   }
 }
 
-/// Editorial section header (phase 10): huge tight Markazi title in
-/// near-black, quiet count in link blue, generous air around it.
-/// Arabic keeps natural letter joining — no letter-spacing, which
-/// would disconnect the script; tightness comes from size/leading.
+/// Balanced section header (phase 11): clear Markazi title at a
+/// moderate size, quiet mint count, comfortable air. Arabic keeps
+/// natural letter joining — no letter-spacing.
 class ModernHeader extends StatelessWidget {
   const ModernHeader({
     super.key,
@@ -52,7 +57,7 @@ class ModernHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 4),
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -61,23 +66,23 @@ class ModernHeader extends StatelessWidget {
               text: title,
               alignment: Alignment.centerRight,
               style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 40,
+                fontSize: 32,
                 fontWeight: FontWeight.w600,
-                height: 1.3,
+                height: 1.35,
                 color: Brand.textInk,
               ),
             ),
           ),
           if (count != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 count!,
                 style: const TextStyle(
                   fontFamily: BrandFonts.ui,
                   color: Brand.linkBlue,
                   fontWeight: FontWeight.w600,
-                  fontSize: 17,
+                  fontSize: 16,
                   height: 1.4,
                 ),
               ),

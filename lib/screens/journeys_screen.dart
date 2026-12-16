@@ -11,9 +11,8 @@ import '../widgets/stretchy_title.dart';
 import 'home_screen.dart' show journeyBackdrop;
 import 'lesson_player_screen.dart';
 
-/// Journeys (phase 10 gallery): each journey is a flat white 28px
-/// card whose night scene sits framed at the top like a product
-/// image; near-black title, quiet metadata, blue progress and play.
+/// Journeys (phase 11): calm dark cards, uniform scene height,
+/// quiet mint metadata, matte-gold progress and play.
 class JourneysScreen extends StatelessWidget {
   const JourneysScreen({super.key, required this.content});
 
@@ -60,8 +59,8 @@ class JourneysScreen extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
-          color: Brand.gallery,
-          border: Border.all(color: const Color(0xFFE8E8ED)),
+          color: Brand.band,
+          border: Border.all(color: Brand.hairline),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -70,7 +69,7 @@ class JourneysScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(Brand.cardRadius),
               child: SizedBox(
-                height: i.isEven ? 210 : 170,
+                height: 190,
                 width: double.infinity,
                 child: AnimatedVisual(
                   variant: journey.scenes.isEmpty
@@ -103,7 +102,7 @@ class JourneysScreen extends StatelessWidget {
                     text: journey.title,
                     alignment: Alignment.centerRight,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      fontSize: 34,
+                      fontSize: 28,
                       fontWeight: FontWeight.w600,
                       height: 1.35,
                       color: Brand.textInk,
@@ -134,7 +133,7 @@ class JourneysScreen extends StatelessWidget {
                           color: Brand.primaryBlue,
                         ),
                         child: const Icon(Icons.play_arrow,
-                            color: Colors.white, size: 27),
+                            color: Brand.nightDeep, size: 27),
                       ),
                     ],
                   ),

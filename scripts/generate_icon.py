@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate the app icon with the Python standard library only (no PIL).
 
-Design (phase 10 Refero gallery): flat white canvas, one saturated
-blue (#0071e3) eight-point star (khatam) inside a pale blue orbit
-ring, white centre disc, link-blue inner star and a single small
-gold dot — gold as a touch of light only. No gradient, no text, no
+Design (phase 11 balanced night): deep calm ink canvas, one matte
+gold eight-point star (khatam) inside a faint mint orbit ring, dark
+centre disc, muted mint inner star and a single small gold dot.
+Matte and quiet, no shine, no text, no
 depictions of prophets, readable at small
 sizes. The PNGs are binary, so they are NOT committed: CI generates them
 into the freshly generated ios/ and android/ folders (see
@@ -28,12 +28,13 @@ import sys
 import zlib
 from pathlib import Path
 
-# Refero gallery palette (phase 10).
-GALLERY = (255, 255, 255)     # #FFFFFF
-BAND = (245, 245, 247)        # #F5F5F7
-PRIMARY_BLUE = (0, 113, 227)  # #0071E3
-LINK_BLUE = (0, 102, 204)     # #0066CC
-GOLD = (212, 168, 83)         # #D4A853 (small centre light only)
+# Balanced night palette (phase 11). Names kept for stability:
+# GALLERY is the deep ink, PRIMARY_BLUE the matte gold.
+GALLERY = (10, 21, 29)        # #0A151D deep night ink
+BAND = (21, 36, 47)           # #15242F card surface
+PRIMARY_BLUE = (200, 161, 94) # #C8A15E matte gold star
+LINK_BLUE = (147, 201, 184)   # #93C9B8 muted mint
+GOLD = (200, 161, 94)         # #C8A15E matte gold dot
 
 
 def _lerp(a, b, t):
@@ -67,7 +68,7 @@ def _star_distance(x, y, half_side):
 def _icon_pixel(x, y, pixel, foreground_only=False):
     """Colour at normalised coords x, y in [-1, 1]. Returns RGBA."""
     if foreground_only:
-        # Adaptive-icon foreground: transparent background, blue star
+        # Adaptive-icon foreground: transparent background, gold star
         # inside the central safe zone (about 66% of the canvas).
         rgba = (0, 0, 0, 0)
         star = _coverage(_star_distance(x, y, 0.40), pixel)
@@ -85,20 +86,20 @@ def _icon_pixel(x, y, pixel, foreground_only=False):
             rgba = (*_blend(rgba[:3], GOLD, dot), 255)
         return rgba
 
-    # Flat white gallery with a pale #f5f5f7 disc behind the mark.
+    # Deep night ink with a slightly raised disc behind the mark.
     colour = GALLERY
     disc_bg = _coverage(math.hypot(x, y) - 0.92, pixel)
     colour = _blend(colour, BAND, disc_bg)
 
-    # Pale blue orbit ring around the star.
+    # Faint mint orbit ring around the star.
     ring_d = abs(math.hypot(x, y) - 0.86)
-    colour = _blend(colour, PRIMARY_BLUE, _coverage(ring_d - 0.016, pixel) * 0.35)
+    colour = _blend(colour, LINK_BLUE, _coverage(ring_d - 0.016, pixel) * 0.45)
 
-    # Main flat blue eight-point star.
+    # Main matte gold eight-point star.
     star = _coverage(_star_distance(x, y, 0.52), pixel)
     colour = _blend(colour, PRIMARY_BLUE, star)
 
-    # White centre disc, link-blue inner star, small gold dot.
+    # Dark centre disc, mint inner star, small gold dot.
     disc = _coverage(math.hypot(x, y) - 0.24, pixel)
     colour = _blend(colour, GALLERY, disc)
     inner = _coverage(_star_distance(x, y, 0.13), pixel)
@@ -233,7 +234,7 @@ def write_android_icons(root):
     (values / "ic_launcher_colors.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<resources>\n"
-        '    <color name="ic_launcher_background">#FFFFFF</color>\n'
+        '    <color name="ic_launcher_background">#0A151D</color>\n'
         "</resources>\n",
         encoding="utf-8",
     )

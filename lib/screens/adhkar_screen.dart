@@ -113,13 +113,12 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final arcSize =
         (MediaQuery.of(context).size.width * 0.86).clamp(280.0, 360.0);
 
-    // Gallery frame (phase 10): white canvas, night scene as the
-    // central image inside 28px corners, liquid controls over it
-    // in the thumb zone; bottom margin clears the floating nav.
+    // Phase 11: night scene framed on the calm ink canvas, matte
+    // glass controls in the thumb zone; bottom margin clears nav.
     return Scaffold(
       backgroundColor: Brand.gallery,
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 104),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
           child: Stack(
@@ -154,7 +153,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   child: Text(
                     ui.adhkarTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      fontSize: 40,
+                      fontSize: 32,
                       color: Brand.cream,
                       fontWeight: FontWeight.w600,
                       shadows: textShadow,
@@ -201,7 +200,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 style:
                                     theme.textTheme.displaySmall?.copyWith(
                                   fontFamily: BrandFonts.verse,
-                                  fontSize: 56,
+                                  fontSize: 48,
                                   color: Brand.cream,
                                   fontWeight: FontWeight.w700,
                                   height: 1.7,
@@ -594,7 +593,7 @@ class _CircularCounter extends StatelessWidget {
                   complete ? '✓' : '$count',
                   key: ValueKey<String>(complete ? 'done' : '$count'),
                   style: theme.textTheme.displayLarge?.copyWith(
-                    fontSize: 76,
+                    fontSize: 64,
                     fontFamily: BrandFonts.ui,
                     color: complete ? Brand.goldLight : Brand.cream,
                     fontWeight: FontWeight.w800,
