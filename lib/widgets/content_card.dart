@@ -116,7 +116,7 @@ class _ContentCardState extends State<ContentCard> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(2),
                         child: TweenAnimationBuilder<double>(
-                          tween: Tween<double>(end: progress!.clamp(0, 1)),
+                          tween: Tween<double>(end: progress.clamp(0, 1)),
                           duration: const Duration(milliseconds: 800),
                           curve: Curves.easeOutCubic,
                           builder: (context, value, _) =>
@@ -139,7 +139,7 @@ class _ContentCardState extends State<ContentCard> {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  trailingAction!,
+                  trailingAction,
                   const Icon(Icons.chevron_right, color: Brand.goldDark),
                 ],
               ),

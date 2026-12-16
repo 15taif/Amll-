@@ -143,6 +143,7 @@ class _FloatingQuranIntroState extends State<FloatingQuranIntro>
                       ),
                     ),
                   ),
+                  ),
                   Align(
                     alignment: const Alignment(0, 0.88),
                     child: Text(
