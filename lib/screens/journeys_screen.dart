@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/content.dart';
 import '../widgets/content_card.dart';
-import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
 
 class JourneysScreen extends StatelessWidget {
