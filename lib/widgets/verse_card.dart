@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/content.dart';
 import '../theme/brand.dart';
+import 'glass.dart';
 
-/// Displays a Qur'anic verse with its surah/ayah reference.
+/// Displays a Qur'anic verse with its surah/ayah reference, on a
+/// gold-tinted frosted glass panel.
 class VerseCard extends StatelessWidget {
   const VerseCard({super.key, required this.verse, required this.sourcesLabel});
 
@@ -13,50 +15,49 @@ class VerseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      elevation: 0,
-      color: scheme.primaryContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Brand.gold.withAlpha(140)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.menu_book_outlined, size: 18, color: scheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  sourcesLabel,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+    final dark = theme.brightness == Brightness.dark;
+    return GlassSurface(
+      radius: 28,
+      tint: Brand.gold,
+      borderColor: Brand.goldLight.withAlpha(150),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.menu_book_outlined,
+                size: 18,
+                color: dark ? Brand.goldLight : Brand.goldDark,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                sourcesLabel,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: dark ? Brand.goldLight : Brand.goldDark,
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '﴿${verse.text}﴾',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontFamily: BrandFonts.verse,
-                fontSize: 20,
-                height: 2.0,
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '﴿${verse.text}﴾',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontFamily: BrandFonts.verse,
+              fontSize: 20,
+              height: 2.0,
             ),
-            const SizedBox(height: 8),
-            Text(
-              verse.reference,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            verse.reference,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurface.withAlpha(190),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

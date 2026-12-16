@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/appearance.dart';
+
 /// Local-only progress storage: completed journeys, furthest scene
 /// reached, last position, favourite questions and today's dhikr counts.
 ///
@@ -18,6 +20,10 @@ class ProgressService {
 
   /// Bumped on every change so quiet progress indicators can rebuild.
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
+  /// Bumped only when appearance values change, so the app theme and
+  /// scene palettes rebuild without rebuilding on every dhikr tap.
+  final ValueNotifier<int> appearanceRevision = ValueNotifier<int>(0);
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -38,6 +44,16 @@ class ProgressService {
   /// Target count per round; 0 means open-ended.
   int _dhikrTarget = 33;
 
+  // --- Appearance (phase 7) -------------------------------------------
+  // Liquid-glass appearance panel: dawn→sunset→night phase, softness
+  // and warmth, with an automatic mode following the device clock.
+  // Stored locally with the rest of the progress; nothing leaves the
+  // device. Defaults keep the calm night identity Marco chose.
+  double _dayPhase = 0.9;
+  double _softness = 0.6;
+  double _warmth = 0.75;
+  bool _appearanceAuto = false;
+
   static const String _kCompleted = 'discover.completedJourneys';
   static const String _kFurthest = 'discover.furthestScene';
   static const String _kLastJourney = 'discover.lastJourneyId';
@@ -47,6 +63,10 @@ class ProgressService {
   static const String _kDhikrCounts = 'discover.dhikrCounts';
   static const String _kDhikrSelected = 'discover.dhikrSelectedId';
   static const String _kDhikrTarget = 'discover.dhikrTarget';
+  static const String _kDayPhase = 'discover.appearanceDayPhase';
+  static const String _kSoftness = 'discover.appearanceSoftness';
+  static const String _kWarmth = 'discover.appearanceWarmth';
+  static const String _kAppearanceAuto = 'discover.appearanceAuto';
 
   Future<void> init() async {
     if (_loaded) return;
@@ -77,10 +97,15 @@ class ProgressService {
       }
       _selectedDhikrId = prefs.getString(_kDhikrSelected);
       _dhikrTarget = prefs.getInt(_kDhikrTarget) ?? 33;
+      _dayPhase = (prefs.getDouble(_kDayPhase) ?? 0.9).clamp(0, 1);
+      _softness = (prefs.getDouble(_kSoftness) ?? 0.6).clamp(0, 1);
+      _warmth = (prefs.getDouble(_kWarmth) ?? 0.75).clamp(0, 1);
+      _appearanceAuto = prefs.getBool(_kAppearanceAuto) ?? false;
     } catch (_) {
       // Storage unavailable: keep the in-memory defaults for this session.
     }
     _bump();
+    appearanceRevision.value++;
   }
 
   String _todayKey() {
@@ -238,5 +263,50 @@ class ProgressService {
     _dhikrTarget = target;
     _write((prefs) => prefs.setInt(_kDhikrTarget, target));
     _bump();
+  }
+
+  // --- Appearance -------------------------------------------------------
+
+  bool get appearanceAuto => _appearanceAuto;
+  double get softness => _softness;
+  double get warmth => _warmth;
+
+  /// Stored manual phase (the slider position when auto is off).
+  double get manualDayPhase => _dayPhase;
+
+  /// Effective phase: device clock in auto mode, slider otherwise.
+  double get dayPhase =>
+      _appearanceAuto ? dayPhaseForTime(DateTime.now()) : _dayPhase;
+
+  AppearancePalette get appearancePalette => AppearancePalette.from(
+        dayPhase: dayPhase,
+        softness: _softness,
+        warmth: _warmth,
+      );
+
+  void setDayPhase(double value) {
+    _dayPhase = value.clamp(0, 1);
+    _appearanceAuto = false;
+    _write((prefs) => prefs.setDouble(_kDayPhase, _dayPhase));
+    _write((prefs) => prefs.setBool(_kAppearanceAuto, false));
+    appearanceRevision.value++;
+  }
+
+  void setSoftness(double value) {
+    _softness = value.clamp(0, 1);
+    _write((prefs) => prefs.setDouble(_kSoftness, _softness));
+    appearanceRevision.value++;
+  }
+
+  void setWarmth(double value) {
+    _warmth = value.clamp(0, 1);
+    _write((prefs) => prefs.setDouble(_kWarmth, _warmth));
+    appearanceRevision.value++;
+  }
+
+  void setAppearanceAuto(bool auto) {
+    _appearanceAuto = auto;
+    _write((prefs) => prefs.setBool(_kAppearanceAuto, auto));
+    appearanceRevision.value++;
   }
 }

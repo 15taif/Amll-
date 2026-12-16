@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../theme/brand.dart';
+import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
@@ -14,7 +16,7 @@ class LearnMoreScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final learnMore = content.learnMore;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
       children: [
         StretchyTitle(
           text: learnMore.title,
@@ -60,19 +62,14 @@ class LearnMoreScreen extends StatelessWidget {
         ],
         if (learnMore.note.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Card(
-            elevation: 0,
-            color: theme.colorScheme.secondaryContainer,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
+          GlassSurface(
+            radius: 26,
+            tint: Brand.gold,
+            padding: const EdgeInsets.all(18),
+            child: Text(
                 learnMore.note,
                 style: theme.textTheme.bodyMedium?.copyWith(height: 1.9),
               ),
-            ),
           ),
         ],
         if (content.ui.languagesNote.isNotEmpty) ...[

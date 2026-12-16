@@ -5,8 +5,11 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/content_card.dart';
+import '../widgets/glass.dart';
+import '../widgets/gold_button.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
+import 'appearance_screen.dart';
 import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
 
@@ -29,16 +32,16 @@ class HomeScreen extends StatelessWidget {
     final featured = content.questions.take(4).toList(growable: false);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
       children: [
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(34),
             color: Brand.nightDeep,
-            border: Border.all(color: Brand.gold.withAlpha(120)),
+            border: Border.all(color: Colors.white.withAlpha(96), width: 1.1),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(34),
             child: Stack(
               children: [
                 // Dark luminous night-sea header, same spirit as the
@@ -180,6 +183,17 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         ContentCard(
+          title: ui.appearanceTitle,
+          subtitle: ui.appearanceSubtitle,
+          icon: Icons.wb_twilight_outlined,
+          onTap: () => Navigator.of(context).push(
+            SmoothPageRoute<void>(
+              builder: (_) => AppearanceScreen(ui: ui),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        ContentCard(
           title: content.learnMore.title,
           subtitle: ui.languagesNote,
           icon: Icons.explore_outlined,
@@ -232,19 +246,17 @@ class HomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 18),
-      child: Material(
-        color: Brand.night,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Brand.gold.withAlpha(140)),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () =>
-              _openJourney(context, continueJourney, initialIndex: sceneIndex),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
+      child: GlassSurface(
+          radius: 28,
+          blur: true,
+          tone: GlassTone.dark,
+          tint: Brand.teal,
+          borderColor: Brand.goldLight.withAlpha(130),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
               children: [
                 const Icon(Icons.play_circle_outline,
                     color: Brand.goldLight, size: 30),
@@ -272,13 +284,23 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Brand.goldLight),
+                ],
+                ),
+                const SizedBox(height: 14),
+                MetallicGoldButton(
+                  label: ui.continueJourney,
+                  icon: Icons.play_arrow,
+                  expand: true,
+                  onPressed: () => _openJourney(
+                    context,
+                    continueJourney,
+                    initialIndex: sceneIndex,
+                  ),
+                ),
               ],
             ),
-          ),
         ),
-      ),
-    );
+      );
   }
 
   void _openQuestion(BuildContext context, Question question) {

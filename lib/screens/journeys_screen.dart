@@ -16,7 +16,7 @@ class JourneysScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = content.ui;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
       children: [
         StretchyTitle(
           text: ui.shortJourneys,

@@ -6,6 +6,8 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/bead_arc.dart';
+import '../widgets/glass.dart';
+import '../widgets/jelly_slider.dart';
 import '../widgets/stretchy_title.dart';
 
 /// «أذكار ومسبحة»: a calm glowing misbaha in the same dark luminous
@@ -311,7 +313,12 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
         ];
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-          child: Text(
+          child: GlassSurface(
+            radius: 999,
+            blur: true,
+            tone: GlassTone.dark,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            child: Text(
             parts.join('  •  '),
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -322,6 +329,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 Shadow(color: Color(0xAA000000), blurRadius: 6),
               ],
             ),
+            ),
           ),
         );
       },
@@ -330,119 +338,104 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
 
   Widget _controls(BuildContext context, UiStrings ui) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 112),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _glassButton(
+          GlassPillButton(
             icon: Icons.refresh,
             label: ui.resetCount,
             onPressed: _reset,
           ),
           const SizedBox(width: 10),
-          _glassButton(
+          GlassPillButton(
             icon: Icons.list_alt_outlined,
             label: ui.chooseDhikr,
             onPressed: () => _showDhikrPicker(context, ui),
           ),
           const SizedBox(width: 10),
-          _glassButton(
+          GlassPillButton(
             icon: Icons.flag_outlined,
             label:
                 '${ui.targetLabel}: ${_target == 0 ? ui.openEnded : _target}',
             onPressed: () => _showTargetPicker(context, ui),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _glassButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onPressed,
-  }) {
-    return Material(
-      color: const Color(0x59030D18),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Brand.goldLight.withAlpha(90)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: Brand.goldLight),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Brand.cream,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
 
   void _showDhikrPicker(BuildContext context, UiStrings ui) {
-    showModalBottomSheet<void>(
+    showGlassSheet(
       context: context,
-      backgroundColor: Brand.night,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  ui.chooseDhikr,
-                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                        color: Brand.cream,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 10),
-                for (final item in _adhkar)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      item.text,
-                      style: TextStyle(
-                        color: Brand.cream,
-                        fontWeight: item.id == _dhikr.id
-                            ? FontWeight.w800
-                            : FontWeight.w500,
-                        height: 1.6,
-                      ),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ui.chooseDhikr,
+                style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                      color: Brand.cream,
+                      fontWeight: FontWeight.w700,
                     ),
-                    subtitle: Text(
-                      '${ui.todayCount}: ${_progress.dhikrCountToday(item.id)}',
-                      style: TextStyle(color: Brand.cream.withAlpha(150)),
+              ),
+              const SizedBox(height: 12),
+              for (final item in _adhkar) ...[
+                GlassPressable(
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _selectDhikr(item);
+                  },
+                  semanticLabel: item.text,
+                  selected: item.id == _dhikr.id,
+                  child: GlassSurface(
+                    radius: 22,
+                    tone: GlassTone.dark,
+                    tint: item.id == _dhikr.id ? Brand.gold : null,
+                    borderColor: Brand.goldLight
+                        .withAlpha(item.id == _dhikr.id ? 190 : 70),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.text,
+                                style: TextStyle(
+                                  color: Brand.cream,
+                                  fontWeight: item.id == _dhikr.id
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
+                                  height: 1.6,
+                                ),
+                              ),
+                              Text(
+                                '${ui.todayCount}: ${_progress.dhikrCountToday(item.id)}',
+                                style: TextStyle(
+                                    color: Brand.cream.withAlpha(160)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (item.id == _dhikr.id)
+                          const Icon(Icons.check_circle,
+                              color: Brand.goldLight),
+                      ],
                     ),
-                    trailing: item.id == _dhikr.id
-                        ? const Icon(Icons.check_circle, color: Brand.goldLight)
-                        : null,
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      _selectDhikr(item);
-                    },
                   ),
+                ),
+                const SizedBox(height: 8),
               ],
-            ),
+            ],
           ),
         );
       },
@@ -455,58 +448,64 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       (100, '100'),
       (0, ui.openEnded),
     ];
-    showModalBottomSheet<void>(
+    showGlassSheet(
       context: context,
-      backgroundColor: Brand.night,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  ui.targetLabel,
-                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                        color: Brand.cream,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final (value, label) in options) ...[
-                      ChoiceChip(
-                        label: Text(label),
-                        selected: _target == value,
-                        onSelected: (_) {
-                          Navigator.of(sheetContext).pop();
-                          _setTarget(value);
-                        },
-                        labelStyle: TextStyle(
-                          color: _target == value
-                              ? Brand.tealDark
-                              : Brand.cream,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        selectedColor: Brand.gold,
-                        backgroundColor: const Color(0x59030D18),
-                        side: BorderSide(
-                          color: Brand.goldLight.withAlpha(90),
-                        ),
-                        showCheckmark: false,
-                      ),
-                      const SizedBox(width: 10),
-                    ],
+        var stopIndex = options.indexWhere((o) => o.$1 == _target);
+        if (stopIndex < 0) stopIndex = 0;
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ui.targetLabel,
+                style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                      color: Brand.cream,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              // Jelly slider across the same three stops; chips below
+              // remain for exact choice.
+              JellySlider(
+                value: stopIndex / (options.length - 1),
+                semanticLabel: ui.targetLabel,
+                valueLabel: options[stopIndex].$2,
+                onChanged: (value) {
+                  final next =
+                      (value * (options.length - 1)).round().clamp(
+                            0,
+                            options.length - 1,
+                          );
+                  if (next != stopIndex) {
+                    setSheetState(() => stopIndex = next);
+                    _setTarget(options[next].$1);
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (value, label) in options) ...[
+                    GlassChip(
+                      label: label,
+                      selected: _target == value,
+                      tone: GlassTone.dark,
+                      onSelected: (_) {
+                        Navigator.of(sheetContext).pop();
+                        _setTarget(value);
+                      },
+                    ),
+                    const SizedBox(width: 10),
                   ],
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
+          ),
           ),
         );
       },
@@ -539,6 +538,12 @@ class _CircularCounter extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          GlassSurface(
+            radius: size / 2,
+            blur: true,
+            tone: GlassTone.dark,
+            child: SizedBox(width: size, height: size),
+          ),
           TweenAnimationBuilder<double>(
             tween: Tween<double>(end: progress),
             duration: const Duration(milliseconds: 700),

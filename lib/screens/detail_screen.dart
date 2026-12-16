@@ -1,9 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
+import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/verse_card.dart';
 
@@ -27,6 +30,34 @@ class QuestionDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withAlpha(
+                        theme.brightness == Brightness.dark ? 26 : 120),
+                    Colors.white.withAlpha(
+                        theme.brightness == Brightness.dark ? 12 : 70),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Brand.goldLight.withAlpha(90),
+                    width: 0.9,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         title: Text(question.title),
         actions: [
           ValueListenableBuilder<int>(
@@ -63,12 +94,17 @@ class QuestionDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            question.shortAnswer,
-            style: theme.textTheme.titleMedium?.copyWith(
-              height: 1.8,
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.primary,
+          GlassSurface(
+            radius: 26,
+            tint: Brand.teal,
+            padding: const EdgeInsets.all(18),
+            child: Text(
+              question.shortAnswer,
+              style: theme.textTheme.titleMedium?.copyWith(
+                height: 1.8,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.primary,
+              ),
             ),
           ),
           const SizedBox(height: 16),

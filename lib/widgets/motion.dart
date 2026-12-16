@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shared smooth-motion helpers (phase 5): staggered fade/slide/scale
+/// Shared smooth-motion helpers (phases 5–6, softened for glass): staggered fade/slide/scale
 /// entrances for cards and blocks, and a soft cinematic page route.
 /// Everything honours the system reduced-motion setting — with
 /// animations disabled, content simply appears and pages cut over.
@@ -30,7 +30,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 640),
+    duration: const Duration(milliseconds: 760),
   );
   bool _started = false;
 
@@ -44,7 +44,7 @@ class _FadeSlideInState extends State<FadeSlideIn>
       return;
     }
     final stagger = Duration(
-      milliseconds: (widget.index.clamp(0, 10) * 55) +
+      milliseconds: (widget.index.clamp(0, 10) * 65) +
           widget.delay.inMilliseconds,
     );
     Future<void>.delayed(stagger, () {
@@ -67,9 +67,9 @@ class _FadeSlideInState extends State<FadeSlideIn>
         return Opacity(
           opacity: t,
           child: Transform.translate(
-            offset: Offset(0, 22 * (1 - t)),
+            offset: Offset(0, 16 * (1 - t)),
             child: Transform.scale(
-              scale: 0.975 + 0.025 * t,
+              scale: 0.986 + 0.014 * t,
               child: child,
             ),
           ),
@@ -89,8 +89,8 @@ class SmoothPageRoute<T> extends PageRouteBuilder<T> {
       : super(
           pageBuilder: (context, animation, secondaryAnimation) =>
               builder(context),
-          transitionDuration: const Duration(milliseconds: 460),
-          reverseTransitionDuration: const Duration(milliseconds: 340),
+          transitionDuration: const Duration(milliseconds: 540),
+          reverseTransitionDuration: const Duration(milliseconds: 400),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             if (MediaQuery.of(context).disableAnimations) return child;
             final curved = CurvedAnimation(
@@ -103,11 +103,11 @@ class SmoothPageRoute<T> extends PageRouteBuilder<T> {
               opacity: curved,
               child: SlideTransition(
                 position: Tween<Offset>(
-                  begin: Offset(rtl ? -0.045 : 0.045, 0.012),
+                  begin: Offset(rtl ? -0.035 : 0.035, 0.01),
                   end: Offset.zero,
                 ).animate(curved),
                 child: ScaleTransition(
-                  scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
+                  scale: Tween<double>(begin: 0.99, end: 1).animate(curved),
                   child: child,
                 ),
               ),

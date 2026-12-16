@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../services/progress_service.dart';
+import '../theme/appearance.dart';
 import '../theme/brand.dart';
 
 /// Dark luminous nature backdrop drawn entirely in code (no image assets),
@@ -118,6 +120,9 @@ class _AnimatedVisualState extends State<AnimatedVisual>
 
   @override
   Widget build(BuildContext context) {
+    // Appearance (phase 7): dawn→sunset→night palette, warmth and
+    // softness flow into every scene backdrop.
+    final palette = ProgressService.instance.appearancePalette;
     final scene = AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -142,13 +147,13 @@ class _AnimatedVisualState extends State<AnimatedVisual>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const DecoratedBox(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Brand.nightDeep,
-                          Brand.night,
-                          Brand.nightTeal,
+                          palette.skyTop,
+                          Color.lerp(palette.skyTop, palette.skyBottom, 0.55)!,
+                          palette.skyBottom,
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -160,6 +165,7 @@ class _AnimatedVisualState extends State<AnimatedVisual>
                       phase: phase,
                       backdrop: widget.backdrop,
                       animate: widget.animate,
+                      palette: palette,
                     ),
                   ),
                   // Small glowing emblem, only on card headers; the lesson
@@ -210,11 +216,13 @@ class _NightScenePainter extends CustomPainter {
     required this.phase,
     required this.backdrop,
     required this.animate,
+    required this.palette,
   });
 
   final double phase;
   final String backdrop;
   final bool animate;
+  final AppearancePalette palette;
 
   double get _t => animate ? phase : 0.25;
 
@@ -258,9 +266,9 @@ class _NightScenePainter extends CustomPainter {
     final glow = Paint()
       ..shader = RadialGradient(
         colors: [
-          Brand.goldLight.withAlpha(52),
-          Brand.goldLight.withAlpha(16),
-          Brand.goldLight.withAlpha(0),
+          palette.horizonGlow.withAlpha(52 + (50 * palette.sunAmount).round()),
+          palette.horizonGlow.withAlpha(16),
+          palette.horizonGlow.withAlpha(0),
         ],
         stops: const [0, 0.45, 1],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
@@ -277,10 +285,41 @@ class _NightScenePainter extends CustomPainter {
           radius: r * 0.84,
         ),
       );
+    final moonAlpha =
+        (225 * (1 - palette.sunAmount * 0.75)).round().clamp(40, 255);
     canvas.drawPath(
       Path.combine(PathOperation.difference, outer, cut),
-      Paint()..color = Brand.goldLight.withAlpha(225),
+      Paint()..color = palette.accentLight.withAlpha(moonAlpha),
     );
+    // Sun disc low over the horizon at dawn/sunset phases.
+    if (palette.sunAmount > 0.03) {
+      final sunCenter = Offset(
+        size.width * (0.5 + (palette.dayPhase - 0.3) * 0.35),
+        size.height * (0.60 - palette.sunAmount * 0.10),
+      );
+      final sunR = size.shortestSide * 0.055;
+      canvas.drawCircle(
+        sunCenter,
+        sunR * 2.6,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              palette.horizonGlow
+                  .withAlpha((120 * palette.sunAmount).round()),
+              palette.horizonGlow.withAlpha(0),
+            ],
+          ).createShader(
+            Rect.fromCircle(center: sunCenter, radius: sunR * 2.6),
+          ),
+      );
+      canvas.drawCircle(
+        sunCenter,
+        sunR,
+        Paint()
+          ..color = const Color(0xFFF6D9A8)
+              .withAlpha((235 * palette.sunAmount).round().clamp(0, 255)),
+      );
+    }
   }
 
   void _paintStars(Canvas canvas, Size size) {
@@ -297,7 +336,9 @@ class _NightScenePainter extends CustomPainter {
       final twinkle = animate
           ? 0.65 + 0.35 * math.sin(_t * math.pi * 2 * 3 + i * 1.7)
           : 0.85;
-      final alpha = (150 * base * twinkle).round().clamp(0, 255);
+      final alpha = (150 * base * twinkle * palette.starVisibility)
+          .round()
+          .clamp(0, 255);
       canvas.drawCircle(
         Offset(x, y),
         0.8 + _rand(i + 500) * 1.3,
@@ -317,7 +358,7 @@ class _NightScenePainter extends CustomPainter {
     final orb = Paint()
       ..shader = RadialGradient(
         colors: [
-          Brand.goldLight.withAlpha(34 + (26 * breath).round()),
+          palette.accentLight.withAlpha(34 + (26 * breath).round()),
           Brand.tealLight.withAlpha(18),
           Brand.tealLight.withAlpha(0),
         ],
@@ -1075,6 +1116,9 @@ class _NightScenePainter extends CustomPainter {
   bool shouldRepaint(_NightScenePainter oldDelegate) {
     return oldDelegate.phase != phase ||
         oldDelegate.backdrop != backdrop ||
-        oldDelegate.animate != animate;
+        oldDelegate.animate != animate ||
+        oldDelegate.palette.dayPhase != palette.dayPhase ||
+        oldDelegate.palette.warmth != palette.warmth ||
+        oldDelegate.palette.softness != palette.softness;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/content.dart';
+import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
@@ -13,7 +14,7 @@ class GlossaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
       children: [
         StretchyTitle(
           text: content.ui.navGlossary,
@@ -26,14 +27,9 @@ class GlossaryScreen extends StatelessWidget {
         for (var i = 0; i < content.glossary.length; i++) ...[
           FadeSlideIn(
             index: i,
-            child: Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+            child: GlassSurface(
+            radius: 26,
+            padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,7 +60,6 @@ class GlossaryScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
             ),
           ),
           const SizedBox(height: 10),

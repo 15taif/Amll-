@@ -99,6 +99,19 @@ class UiStrings {
     required this.favouriteLabel,
     required this.addFavourite,
     required this.removeFavourite,
+    required this.appearanceTitle,
+    required this.appearanceSubtitle,
+    required this.appearancePhase,
+    required this.appearanceDawn,
+    required this.appearanceNight,
+    required this.appearanceSoftness,
+    required this.appearanceWarmth,
+    required this.appearanceCool,
+    required this.appearanceWarm,
+    required this.appearanceAuto,
+    required this.appearanceAutoNote,
+    required this.appearanceNote,
+    required this.backLabel,
   });
 
   factory UiStrings.fromJson(Map<String, dynamic> json) {
@@ -205,6 +218,19 @@ class UiStrings {
   final String favouriteLabel;
   final String addFavourite;
   final String removeFavourite;
+  final String appearanceTitle;
+  final String appearanceSubtitle;
+  final String appearancePhase;
+  final String appearanceDawn;
+  final String appearanceNight;
+  final String appearanceSoftness;
+  final String appearanceWarmth;
+  final String appearanceCool;
+  final String appearanceWarm;
+  final String appearanceAuto;
+  final String appearanceAutoNote;
+  final String appearanceNote;
+  final String backLabel;
 }
 
 class Verse {

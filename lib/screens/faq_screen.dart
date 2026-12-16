@@ -4,6 +4,7 @@ import '../models/content.dart';
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import '../widgets/content_card.dart';
+import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import 'detail_screen.dart';
@@ -42,7 +43,7 @@ class _FaqScreenState extends State<FaqScreen> {
         .toList(growable: false);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
       children: [
         StretchyTitle(
           text: ui.navFaq,
@@ -72,13 +73,9 @@ class _FaqScreenState extends State<FaqScreen> {
         const SizedBox(height: 12),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilterChip(
-            avatar: Icon(
-              _favouritesOnly ? Icons.star : Icons.star_outline,
-              size: 18,
-              color: Brand.goldDark,
-            ),
-            label: Text(ui.favouriteLabel),
+          child: GlassChip(
+            icon: _favouritesOnly ? Icons.star : Icons.star_outline,
+            label: ui.favouriteLabel,
             selected: _favouritesOnly,
             onSelected: (value) => setState(() => _favouritesOnly = value),
           ),

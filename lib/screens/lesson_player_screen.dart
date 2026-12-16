@@ -8,6 +8,8 @@ import '../services/sound_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
 import '../widgets/bead_arc.dart';
+import '../widgets/glass.dart';
+import '../widgets/gold_button.dart';
 import '../widgets/kinetic_text.dart';
 import '../widgets/motion.dart';
 import '../widgets/opening_moments.dart';
@@ -329,12 +331,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                         key: ValueKey<int>(_sceneToken),
                         tween: Tween<double>(begin: 0, end: 1),
                         duration: _sceneDuration,
-                        builder: (context, value, _) =>
-                            LinearProgressIndicator(
+                        builder: (context, value, _) => GlassProgressBar(
                           value: value,
-                          minHeight: 2,
-                          color: Brand.goldLight.withAlpha(200),
-                          backgroundColor: Brand.cream.withAlpha(36),
+                          tone: GlassTone.dark,
+                          height: 4,
+                          animate: false,
                         ),
                       ),
                     ),
@@ -434,17 +435,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     required VoidCallback onPressed,
     bool active = false,
   }) {
-    return Material(
-      color: active ? Brand.gold : const Color(0x4D030D18),
-      shape: CircleBorder(
-        side: BorderSide(color: Brand.goldLight.withAlpha(70)),
-      ),
-      child: IconButton(
-        icon: Icon(icon, size: 20),
-        color: active ? Brand.tealDark : Brand.cream,
-        tooltip: tooltip,
-        onPressed: onPressed,
-      ),
+    return GlassIconButton(
+      icon: icon,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      active: active,
     );
   }
 
@@ -471,14 +466,10 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
       child: Row(
         children: [
-          TextButton.icon(
+          GlassPillButton(
+            icon: Icons.arrow_back,
+            label: ui.previous,
             onPressed: _isFirst ? null : _goPrevious,
-            icon: const Icon(Icons.arrow_back),
-            label: Text(ui.previous),
-            style: TextButton.styleFrom(
-              foregroundColor: Brand.cream,
-              disabledForegroundColor: Brand.cream.withAlpha(80),
-            ),
           ),
           const Spacer(),
           _roundButton(
@@ -487,29 +478,18 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             onPressed: _replayScene,
           ),
           const SizedBox(width: 12),
-          Material(
-            color: Brand.gold,
-            shape: const CircleBorder(),
-            elevation: 6,
-            shadowColor: Brand.gold.withAlpha(140),
-            child: IconButton(
-              iconSize: 30,
-              icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-              color: Brand.tealDark,
-              tooltip: playing ? ui.pauseLesson : ui.playLesson,
-              onPressed: _togglePlay,
-            ),
+          MetallicGoldIconButton(
+            icon: playing ? Icons.pause : Icons.play_arrow,
+            tooltip: playing ? ui.pauseLesson : ui.playLesson,
+            onPressed: _togglePlay,
+            size: 58,
+            iconSize: 30,
           ),
           const Spacer(),
-          FilledButton.icon(
+          GlassPillButton(
+            icon: _isLast ? Icons.check : Icons.arrow_forward,
+            label: _isLast ? ui.finish : ui.next,
             onPressed: () => _goNext(),
-            icon: Icon(_isLast ? Icons.check : Icons.arrow_forward),
-            label: Text(_isLast ? ui.finish : ui.next),
-            style: FilledButton.styleFrom(
-              backgroundColor: Brand.cream.withAlpha(28),
-              foregroundColor: Brand.cream,
-              side: BorderSide(color: Brand.goldLight.withAlpha(110)),
-            ),
           ),
         ],
       ),
@@ -642,7 +622,14 @@ class _VerseLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const textShadow = [Shadow(color: Color(0xB3000000), blurRadius: 10)];
-    return Column(
+    return GlassSurface(
+      radius: 28,
+      blur: true,
+      tone: GlassTone.dark,
+      tint: Brand.gold,
+      borderColor: Brand.goldLight.withAlpha(110),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+      child: Column(
       children: [
         Container(
           width: 44,
@@ -681,6 +668,7 @@ class _VerseLine extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -717,6 +705,13 @@ class _BeadCounter extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
+                GlassSurface(
+                  radius: size * 0.23,
+                  blur: true,
+                  tone: GlassTone.dark,
+                  child: SizedBox(
+                      width: size * 0.46, height: size * 0.46),
+                ),
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(end: progress.clamp(0, 1)),
                   duration: const Duration(milliseconds: 700),
@@ -761,15 +756,6 @@ class _BeadCounter extends StatelessWidget {
 }
 
 
-/// Dark glass surface for interactions, so they sit quietly on the scene.
-BoxDecoration _glassDecoration({Color? border}) {
-  return BoxDecoration(
-    color: const Color(0x59030D18),
-    borderRadius: BorderRadius.circular(22),
-    border: Border.all(color: border ?? Brand.goldLight.withAlpha(80)),
-  );
-}
-
 class _InteractionView extends StatelessWidget {
   const _InteractionView({
     super.key,
@@ -813,17 +799,18 @@ class _RevealViewState extends State<_RevealView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      decoration: _glassDecoration(),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: () {
-          SoundService.instance.playClick();
-          setState(() => _revealed = !_revealed);
-          if (_revealed) widget.onCompleted();
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(20),
+    return GlassPressable(
+      onTap: () {
+        SoundService.instance.playClick();
+        setState(() => _revealed = !_revealed);
+        if (_revealed) widget.onCompleted();
+      },
+      semanticLabel: widget.interaction.prompt,
+      child: GlassSurface(
+        radius: 28,
+        blur: true,
+        tone: GlassTone.dark,
+        padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -871,8 +858,7 @@ class _RevealViewState extends State<_RevealView> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -933,13 +919,15 @@ class _QuizViewState extends State<_QuizView> {
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: answered
-              ? Container(
+              ? GlassSurface(
+                  radius: 26,
+                  blur: true,
+                  tone: GlassTone.dark,
+                  tint: correct ? Brand.teal : null,
+                  borderColor: correct
+                      ? Brand.goldLight.withAlpha(190)
+                      : Brand.cream.withAlpha(90),
                   padding: const EdgeInsets.all(16),
-                  decoration: _glassDecoration(
-                    border: correct
-                        ? Brand.goldLight.withAlpha(170)
-                        : Brand.cream.withAlpha(80),
-                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -987,27 +975,28 @@ class _QuizOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = switch (state) {
-      _OptionState.correct => Brand.teal.withAlpha(120),
-      _OptionState.wrong => const Color(0xFF5A2320).withAlpha(150),
-      _OptionState.idle => const Color(0x59030D18),
+    final tint = switch (state) {
+      _OptionState.correct => Brand.teal,
+      _OptionState.wrong => const Color(0xFF8A3A32),
+      _OptionState.idle => null,
     };
     final border = switch (state) {
       _OptionState.correct => Brand.goldLight,
       _OptionState.wrong => const Color(0xFFE0A39A),
       _OptionState.idle => Brand.goldLight.withAlpha(80),
     };
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border, width: state == _OptionState.idle ? 1 : 1.6),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
+    return GlassPressable(
+      onTap: onTap,
+      semanticLabel: label,
+      selected: state != _OptionState.idle,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 480),
+        curve: Curves.easeOutCubic,
+        child: GlassSurface(
+          radius: 24,
+          tone: GlassTone.dark,
+          tint: tint,
+          borderColor: border,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
@@ -1026,9 +1015,9 @@ class _QuizOption extends StatelessWidget {
                 const Icon(Icons.refresh, color: Color(0xFFE0A39A)),
             ],
           ),
+          ),
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -1064,30 +1053,25 @@ class _CounterViewState extends State<_CounterView> {
           ),
         ),
         const SizedBox(height: 18),
-        GestureDetector(
+        GlassPressable(
           onTap: () {
             if (done) return;
             SoundService.instance.playClick();
             setState(() => _count++);
             if (target > 0 && _count >= target) widget.onCompleted();
           },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            width: 116,
-            height: 116,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done ? Brand.gold : const Color(0x59030D18),
-              border: Border.all(color: Brand.goldLight, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Brand.gold.withAlpha(done ? 150 : 70),
-                  blurRadius: 26,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: Center(
+          semanticLabel: widget.interaction.prompt,
+          pressedScale: 0.94,
+          child: GlassSurface(
+            radius: 58,
+            blur: true,
+            tone: GlassTone.dark,
+            tint: done ? Brand.gold : null,
+            borderColor: Brand.goldLight.withAlpha(done ? 230 : 170),
+            child: SizedBox(
+              width: 116,
+              height: 116,
+              child: Center(
               child: Text(
                 done ? '✓' : '$_count',
                 style: theme.textTheme.displaySmall?.copyWith(
@@ -1095,6 +1079,7 @@ class _CounterViewState extends State<_CounterView> {
                   color: done ? Brand.tealDark : Brand.cream,
                   fontWeight: FontWeight.w800,
                 ),
+              ),
               ),
             ),
           ),

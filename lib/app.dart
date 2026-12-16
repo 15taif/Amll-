@@ -10,7 +10,9 @@ import 'screens/journeys_screen.dart';
 import 'screens/learn_more_screen.dart';
 import 'services/content_loader.dart';
 import 'services/progress_service.dart';
+import 'theme/appearance.dart';
 import 'theme/brand.dart';
+import 'widgets/glass.dart';
 import 'widgets/opening_moments.dart';
 
 class DiscoverIslamApp extends StatelessWidget {
@@ -18,32 +20,40 @@ class DiscoverIslamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'اكتشف الإسلام',
-      debugShowCheckedModeBanner: false,
-      // Arabic first (RTL). Add locales here as their content files are
-      // translated and reviewed; see SPEC.md for the language plan.
-      locale: const Locale('ar'),
-      supportedLocales: const <Locale>[Locale('ar')],
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      home: const _ContentGate(),
+    // Appearance (phase 7) rebuilds the theme live as Marco slides
+    // dawn→night, softness and warmth in the appearance panel.
+    return ValueListenableBuilder<int>(
+      valueListenable: ProgressService.instance.appearanceRevision,
+      builder: (context, _, __) {
+        final palette = ProgressService.instance.appearancePalette;
+        return MaterialApp(
+            title: 'اكتشف الإسلام',
+            debugShowCheckedModeBanner: false,
+            // Arabic first (RTL). Add locales here as their content files are
+            // translated and reviewed; see SPEC.md for the language plan.
+            locale: const Locale('ar'),
+            supportedLocales: const <Locale>[Locale('ar')],
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            theme: _buildTheme(Brightness.light, palette),
+            darkTheme: _buildTheme(Brightness.dark, palette),
+            themeMode: ThemeMode.system,
+            home: const _ContentGate(),
+        );
+      },
     );
   }
 
-  ThemeData _buildTheme(Brightness brightness) {
+  ThemeData _buildTheme(Brightness brightness, AppearancePalette palette) {
     // Brand identity matching the app icon: deep teal + warm gold + cream.
     final scheme = ColorScheme.fromSeed(
       seedColor: Brand.teal,
       brightness: brightness,
     ).copyWith(
-      secondary: Brand.goldDark,
+      secondary: Color.lerp(palette.accent, Brand.tealDark, 0.32),
       onSecondary: Colors.white,
       secondaryContainer: brightness == Brightness.light
           ? const Color(0xFFF3E5C3)
@@ -94,19 +104,72 @@ class DiscoverIslamApp extends StatelessWidget {
       cardTheme: CardTheme(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: palette.accentLight.withAlpha(110)),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ),
+      // Glass system (phase 6): soft large corners everywhere, frosted
+      // chips/search/sheets; real blur lives in GlassSurface chrome.
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+          side: BorderSide(color: Brand.goldLight.withAlpha(110)),
+        ),
+        backgroundColor: brightness == Brightness.light
+            ? Colors.white.withAlpha(120)
+            : Colors.white.withAlpha(24),
+        selectedColor: palette.accent.withAlpha(170),
+        showCheckmark: false,
+      ),
+      searchBarTheme: SearchBarThemeData(
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: WidgetStatePropertyAll(
+          brightness == Brightness.light
+              ? Colors.white.withAlpha(150)
+              : Colors.white.withAlpha(26),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: BorderSide(color: Brand.goldLight.withAlpha(120)),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 18),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      dialogTheme: DialogTheme(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: Brand.gold.withAlpha(90),
+        indicatorColor: palette.accent.withAlpha(90),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontFamily: BrandFonts.ui,
@@ -217,63 +280,144 @@ class _AppShellState extends State<_AppShell> {
       LearnMoreScreen(content: content),
     ];
 
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: SafeArea(
-        // Pages crossfade with a slight settle on tab change while
-        // IndexedStack keeps each page's state and scroll position.
-        child: IndexedStack(
-          index: _index,
-          children: [
-            for (var i = 0; i < pages.length; i++)
-              AnimatedOpacity(
-                opacity: i == _index ? 1 : 0,
-                duration: const Duration(milliseconds: 380),
-                curve: Curves.easeOutCubic,
-                child: AnimatedScale(
-                  scale: i == _index ? 1 : 0.992,
-                  duration: const Duration(milliseconds: 380),
-                  curve: Curves.easeOutCubic,
-                  child: pages[i],
-                ),
+      body: Stack(
+        children: [
+          // Ambient backdrop so the glass surfaces have light and
+          // colour to refract: a calm teal-gold wash with soft orbs.
+          Positioned.fill(
+            child: _AmbientBackdrop(
+              dark: dark,
+              palette: ProgressService.instance.appearancePalette,
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            // Pages crossfade with a slight settle on tab change while
+            // IndexedStack keeps each page's state and scroll position.
+            // List screens carry enough bottom padding to clear the
+            // floating glass capsule.
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (var i = 0; i < pages.length; i++)
+                  AnimatedOpacity(
+                    opacity: i == _index ? 1 : 0,
+                    duration: const Duration(milliseconds: 460),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedScale(
+                      scale: i == _index ? 1 : 0.99,
+                      duration: const Duration(milliseconds: 460),
+                      curve: Curves.easeOutCubic,
+                      child: pages[i],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: GlassNavBar(
+                index: _index,
+                onSelected: (index) => setState(() => _index = index),
+                destinations: [
+                  GlassNavDestination(
+                    icon: Icons.home_outlined,
+                    selectedIcon: Icons.home,
+                    label: ui.navHome,
+                  ),
+                  GlassNavDestination(
+                    icon: Icons.route_outlined,
+                    selectedIcon: Icons.route,
+                    label: ui.navJourneys,
+                  ),
+                  GlassNavDestination(
+                    icon: Icons.blur_circular_outlined,
+                    selectedIcon: Icons.blur_circular,
+                    label: ui.navAdhkar,
+                  ),
+                  GlassNavDestination(
+                    icon: Icons.help_outline,
+                    selectedIcon: Icons.help,
+                    label: ui.navFaq,
+                  ),
+                  GlassNavDestination(
+                    icon: Icons.menu_book_outlined,
+                    selectedIcon: Icons.menu_book,
+                    label: ui.navGlossary,
+                  ),
+                  GlassNavDestination(
+                    icon: Icons.explore_outlined,
+                    selectedIcon: Icons.explore,
+                    label: ui.navLearnMore,
+                  ),
+                ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Calm ambient wash behind the shell: deep teal night or warm cream,
+/// with two soft gold/teal orbs so frosted glass has something to
+/// refract. Painted once; no animation cost.
+class _AmbientBackdrop extends StatelessWidget {
+  const _AmbientBackdrop({required this.dark, required this.palette});
+
+  final bool dark;
+  final AppearancePalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: dark ? palette.ambientDark : palette.ambientLight,
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -90,
+              right: -70,
+              child: _orb(260, palette.accent.withAlpha(dark ? 44 : 64)),
+            ),
+            Positioned(
+              bottom: 60,
+              left: -110,
+              child: _orb(300, Brand.tealLight.withAlpha(dark ? 52 : 58)),
+            ),
+            Positioned(
+              top: 320,
+              left: -60,
+              child: _orb(180, Brand.teal.withAlpha(dark ? 36 : 40)),
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: ui.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.route_outlined),
-            selectedIcon: const Icon(Icons.route),
-            label: ui.navJourneys,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.blur_circular_outlined),
-            selectedIcon: const Icon(Icons.blur_circular),
-            label: ui.navAdhkar,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.help_outline),
-            selectedIcon: const Icon(Icons.help),
-            label: ui.navFaq,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: ui.navGlossary,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.explore_outlined),
-            selectedIcon: const Icon(Icons.explore),
-            label: ui.navLearnMore,
-          ),
-        ],
+    );
+  }
+
+  Widget _orb(double size, Color color) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [color, color.withAlpha(0)],
+        ),
       ),
     );
   }
