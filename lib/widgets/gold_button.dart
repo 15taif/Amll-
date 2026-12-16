@@ -3,14 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../theme/brand.dart';
 import 'glass.dart';
+import 'liquid_glass.dart';
 
 /// Reflective metallic gold buttons (phase 7), after Marco's
 /// reference: a calm brushed-gold surface whose sheen band drifts
 /// slowly across it and sweeps faster under the finger, as if
 /// reflecting the scene behind. Reserved for primary actions
 /// («أكمل من حيث توقفت», lesson play) so it stays special, with
-/// deep-teal text that always reads clearly. No shader: layered
-/// gradients only, cheap on mid-range devices.
+/// deep-teal text that always reads clearly. Phase 8 adds the liquid
+/// edge layer (refracting rim + travelling sheen) over the metal.
 class MetallicGoldButton extends StatefulWidget {
   const MetallicGoldButton({
     super.key,
@@ -265,6 +266,15 @@ class _GoldSurface extends StatelessWidget {
               ),
             ),
             child,
+            // Liquid rim over the metal: sheen sweeps and flares
+            // under the finger, like light on a polished edge.
+            Positioned.fill(
+              child: LiquidGlassEdge(
+                radius: radius,
+                intensity: 0.85,
+                tint: const Color(0xFFFFE9B8),
+              ),
+            ),
           ],
         ),
       ),

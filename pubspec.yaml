@@ -1,7 +1,7 @@
 name: discover_islam
 description: "اكتشف الإسلام | Discover Islam — تطبيق تعريفي هادئ بالإسلام لغير المسلمين، يعمل دون اتصال."
 publish_to: "none"
-version: 0.7.0+11
+version: 0.8.0+12
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -26,6 +26,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Liquid-glass edge shader (phase 8, text asset): refracting rim,
+  # chromatic fringing and travelling sheen over floating surfaces.
+  # Falls back to a gradient rim if it fails to load; see SPEC.md.
+  shaders:
+    - shaders/liquid_glass.frag
   assets:
     - assets/content/
     - assets/audio/

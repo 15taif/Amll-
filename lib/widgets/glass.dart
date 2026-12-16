@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../services/progress_service.dart';
 import '../theme/brand.dart';
+import 'liquid_glass.dart';
 
 /// Glassmorphism design system (phase 6): Marco asked for the app to
 /// feel «سلس ولين وهادئ وزجاجي» — smooth, soft, calm and glassy, like
@@ -82,6 +83,7 @@ class GlassSurface extends StatelessWidget {
     this.tint,
     this.borderColor,
     this.shadow = true,
+    this.liquid,
   });
 
   final Widget child;
@@ -96,6 +98,10 @@ class GlassSurface extends StatelessWidget {
   final Color? tint;
   final Color? borderColor;
   final bool shadow;
+
+  /// Refracting rim + travelling sheen (phase 8). Defaults to [blur]:
+  /// floating surfaces get the liquid edge, repeated cards do not.
+  final bool? liquid;
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +160,15 @@ class GlassSurface extends StatelessWidget {
             ),
           ),
           if (padding == null) child else Padding(padding: padding!, child: child),
+          // Liquid edge over the content, like real glass: refracting
+          // rim and travelling sheen, flaring under the finger.
+          if (liquid ?? blur)
+            Positioned.fill(
+              child: LiquidGlassEdge(
+                radius: effectiveRadius,
+                intensity: blur ? 1 : 0.55,
+              ),
+            ),
         ],
       ),
     );
@@ -201,61 +216,120 @@ class GlassPressable extends StatefulWidget {
 
 class _GlassPressableState extends State<GlassPressable>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+  /// Jelly deformation amount: 0 at rest, 1 fully pressed; the spring
+  /// overshoots slightly negative on release, like soft glass.
+  late final AnimationController _deform = AnimationController(
     vsync: this,
-    lowerBound: 0.9,
-    upperBound: 1.05,
-    value: 1,
+    lowerBound: -0.6,
+    upperBound: 1.2,
+    value: 0,
   );
 
-  void _press() {
+  /// Press intensity shared with the liquid edge layer inside.
+  final ValueNotifier<double> _pressIntensity = ValueNotifier<double>(0);
+
+  /// Where the finger presses, normalised -1..1 from the centre; the
+  /// surface squashes toward it and skews a little, as liquid does.
+  Offset _pressPoint = Offset.zero;
+  Size _size = Size.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _deform.addListener(() {
+      _pressIntensity.value = _deform.value.clamp(0, 1).toDouble();
+    });
+  }
+
+  void _updatePoint(Offset local) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) _size = box.size;
+    if (_size.isEmpty) return;
+    _pressPoint = Offset(
+      ((local.dx / _size.width) * 2 - 1).clamp(-1, 1).toDouble(),
+      ((local.dy / _size.height) * 2 - 1).clamp(-1, 1).toDouble(),
+    );
+  }
+
+  void _press(Offset local) {
     if (MediaQuery.of(context).disableAnimations) return;
-    _controller.animateTo(
-      widget.pressedScale,
-      duration: const Duration(milliseconds: 160),
+    _updatePoint(local);
+    _deform.animateTo(
+      1,
+      duration: const Duration(milliseconds: 170),
       curve: Curves.easeOutCubic,
     );
   }
 
+  void _move(Offset local) {
+    if (MediaQuery.of(context).disableAnimations) return;
+    if (_deform.value > 0.05) {
+      setState(() => _updatePoint(local));
+    }
+  }
+
   void _release() {
     if (MediaQuery.of(context).disableAnimations) {
-      _controller.value = 1;
+      _deform.value = 0;
       return;
     }
-    // Calm spring rebound: a whisper of overshoot, then rest.
+    // Under-damped spring: the surface wobbles once, then rests.
     final simulation = SpringSimulation(
-      const SpringDescription(mass: 1, stiffness: 260, damping: 19),
-      _controller.value,
-      1,
+      const SpringDescription(mass: 1, stiffness: 300, damping: 15),
+      _deform.value,
+      0,
       0,
     );
-    _controller.animateWith(simulation);
+    _deform.animateWith(simulation);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _deform.dispose();
+    _pressIntensity.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // pressedScale kept for callers: it sets how deep the squash is.
+    final depth = (1 - widget.pressedScale).clamp(0.01, 0.09).toDouble();
     Widget result = AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => Transform.scale(
-        scale: _controller.value,
-        child: child,
+      animation: _deform,
+      builder: (context, child) {
+        final d = _deform.value;
+        // Squash vertically, bulge horizontally (volume kept, like
+        // jelly), lean toward the finger, skew a whisper.
+        final scaleY = 1 - depth * d;
+        final scaleX = 1 + depth * 0.55 * d;
+        final matrix = Matrix4.identity()
+          ..setEntry(0, 1, _pressPoint.dx * 0.035 * d)
+          ..scale(scaleX, scaleY);
+        return Transform(
+          transform: matrix,
+          alignment: Alignment(
+            _pressPoint.dx * 0.6,
+            _pressPoint.dy * 0.6,
+          ),
+          child: child,
+        );
+      },
+      child: LiquidPressScope(
+        intensity: _pressIntensity,
+        child: widget.child,
       ),
-      child: widget.child,
     );
     if (widget.onTap != null) {
-      result = GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(),
-        onTapUp: (_) => _release(),
-        onTapCancel: _release,
-        onTap: widget.onTap,
-        child: result,
+      result = Listener(
+        onPointerDown: (event) => _press(event.localPosition),
+        onPointerMove: (event) => _move(event.localPosition),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: result,
+        ),
       );
     }
     if (widget.semanticLabel != null) {
@@ -427,6 +501,7 @@ class GlassChip extends StatelessWidget {
         curve: Curves.easeOutCubic,
         child: GlassSurface(
           radius: 999,
+          liquid: true,
           tone: tone,
           tint: selected ? Brand.gold : null,
           borderColor: Brand.goldLight.withAlpha(selected ? 200 : 90),
@@ -575,6 +650,11 @@ class _GlassNavBarState extends State<GlassNavBar>
   double? _dragFraction;
   double _lastDragFraction = 0;
 
+  /// Lens speed in tabs/second while dragging; drives how far the
+  /// lens stretches and squashes, like a droplet pulled along.
+  double _dragVelocity = 0;
+  DateTime? _lastDragTime;
+
   @override
   void didUpdateWidget(GlassNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -636,17 +716,30 @@ class _GlassNavBarState extends State<GlassNavBar>
                     rtl,
                   );
                   _lastDragFraction = _dragFraction!;
+                  _dragVelocity = 0;
+                  _lastDragTime = DateTime.now();
                   _lens.stop();
                   setState(() {});
                 },
                 onHorizontalDragUpdate: (details) {
-                  setState(() {
-                    _dragFraction = _fractionAt(
-                      details.localPosition.dx,
-                      constraints.maxWidth,
-                      rtl,
-                    );
-                  });
+                  final now = DateTime.now();
+                  final next = _fractionAt(
+                    details.localPosition.dx,
+                    constraints.maxWidth,
+                    rtl,
+                  );
+                  final last = _lastDragTime;
+                  if (last != null) {
+                    final dt = now.difference(last).inMilliseconds / 1000;
+                    if (dt > 0.004) {
+                      final instant = (next - _lastDragFraction) / dt;
+                      // Smooth so the stretch does not jitter.
+                      _dragVelocity = _dragVelocity * 0.55 + instant * 0.45;
+                    }
+                  }
+                  _lastDragFraction = next;
+                  _lastDragTime = now;
+                  setState(() => _dragFraction = next);
                 },
                 onHorizontalDragEnd: (_) {
                   final target = (_dragFraction ?? widget.index.toDouble())
@@ -659,7 +752,20 @@ class _GlassNavBarState extends State<GlassNavBar>
                     HapticFeedback.selectionClick();
                     widget.onSelected(target);
                   }
-                  _springTo(target.toDouble());
+                  // Carry the finger's speed into the spring so the
+                  // lens overshoots and wobbles into place.
+                  if (reducedMotion) {
+                    _lens.value = target.toDouble();
+                  } else {
+                    _lens.animateWith(SpringSimulation(
+                      const SpringDescription(
+                          mass: 1, stiffness: 190, damping: 15),
+                      _lens.value,
+                      target.toDouble(),
+                      _dragVelocity.clamp(-6, 6).toDouble(),
+                    ));
+                  }
+                  _dragVelocity = 0;
                   setState(() {});
                 },
                 onHorizontalDragCancel: () {
@@ -678,15 +784,25 @@ class _GlassNavBarState extends State<GlassNavBar>
                           -0.35,
                           widget.destinations.length - 0.65,
                         );
-                        // Lens stretches while travelling/dragging.
-                        final travel = _dragFraction != null
-                            ? (fraction - _lastDragFraction).abs()
-                            : (fraction - widget.index).abs();
-                        final stretch = reducedMotion
-                            ? 1.0
-                            : 1 + (travel * 0.55).clamp(0, 0.42);
+                        // Liquid lens: stretches along its motion by
+                        // speed (spring velocity or finger velocity),
+                        // squashes vertically to keep its volume, and
+                        // skews a whisper in the direction of travel.
+                        final speed = reducedMotion
+                            ? 0.0
+                            : _dragFraction != null
+                                ? _dragVelocity.abs()
+                                : _lens.velocity.abs();
+                        final stretch =
+                            1 + (speed * 0.16).clamp(0, 0.5).toDouble();
+                        final squash =
+                            1 - (speed * 0.045).clamp(0, 0.14).toDouble();
+                        final direction = _dragFraction != null
+                            ? _dragVelocity.sign
+                            : _lens.velocity.sign;
                         final lensWidth =
                             (itemWidth - inset * 2) * stretch;
+                        final lensHeight = (68 - inset * 2) * squash;
                         final logicalLeft =
                             clamped * itemWidth + inset -
                                 (lensWidth - (itemWidth - inset * 2)) / 2;
@@ -695,10 +811,22 @@ class _GlassNavBarState extends State<GlassNavBar>
                             : logicalLeft;
                         return Positioned(
                           left: left,
-                          top: inset,
+                          top: inset + (68 - inset * 2 - lensHeight) / 2,
                           width: lensWidth,
-                          height: 68 - inset * 2,
-                          child: ClipRRect(
+                          height: lensHeight,
+                          child: Transform(
+                            transform: Matrix4.identity()
+                              ..setEntry(
+                                  0,
+                                  1,
+                                  reducedMotion
+                                      ? 0
+                                      : direction *
+                                          (speed * 0.02)
+                                              .clamp(0, 0.09)
+                                              .toDouble()),
+                            alignment: Alignment.center,
+                            child: ClipRRect(
                             borderRadius: BorderRadius.circular(28),
                             child: BackdropFilter(
                               filter: ImageFilter.blur(
@@ -732,18 +860,31 @@ class _GlassNavBarState extends State<GlassNavBar>
                                     ),
                                   ],
                                 ),
-                                child: Align(
-                                  alignment: const Alignment(0, -0.72),
-                                  child: Container(
-                                    width: lensWidth * 0.46,
-                                    height: 3,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(999),
-                                      color: Colors.white.withAlpha(185),
+                                child: Stack(
+                                  children: [
+                                    Align(
+                                      alignment: const Alignment(0, -0.72),
+                                      child: Container(
+                                        width: lensWidth * 0.46,
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          color: Colors.white.withAlpha(185),
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    // Refracting rim over the lens.
+                                    const Positioned.fill(
+                                      child: LiquidGlassEdge(
+                                        radius: 28,
+                                        intensity: 1.15,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                            ),
                             ),
                           ),
                         );
