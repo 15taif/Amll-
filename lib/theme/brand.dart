@@ -2,13 +2,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Visual identity of «اكتشف الإسلام» (phase 9 redesign): a luminous
-/// night reborn as a living mesh of aurora mint, violet, coral and
-/// gold over deep ink — Marco called the old teal-and-cream look
-/// «كلاسيكي قديم مو عصري», so the palette, shapes and type scale all
-/// broke with it. Organic oversized corners, huge Markazi headlines,
-/// generous air; gold remains the thread of light through it.
+/// Visual identity of «اكتشف الإسلام» (phase 10, Refero «Apple
+/// iPhone Duo» system Marco sent): a white gallery. Browsing surfaces
+/// are flat white / #f5f5f7 bands with 28px corners and almost no
+/// shadow, one saturated blue carries conversion actions, and the
+/// luminous night scenes become the central «product image» inside
+/// 28px frames — colour comes from the scene, never from gradients
+/// on cards. Gold survives only as a small light inside scenes.
 abstract final class Brand {
+  /// Refero gallery tokens (phase 10).
+  static const Color gallery = Color(0xFFFFFFFF);
+  static const Color band = Color(0xFFF5F5F7);
+  static const Color textInk = Color(0xFF1D1D1F);
+  static const Color textSecondary = Color(0xFF6E6E73);
+  static const Color primaryBlue = Color(0xFF0071E3);
+  static const Color linkBlue = Color(0xFF0066CC);
+  static const double cardRadius = 28;
+  static const double sectionGap = 90;
+  static const double itemGap = 20;
+
   static const Color tealDark = Color(0xFF084A40);
   static const Color teal = Color(0xFF0E6B5C);
   static const Color tealLight = Color(0xFF178C75);
@@ -40,29 +52,25 @@ abstract final class Brand {
   static const Color sky = Color(0xFF3EC6E0);
   static const Color rose = Color(0xFFF26D9D);
 
-  /// Per-journey / per-tile gradient pairs, cycled by index so no two
-  /// neighbouring cards share a colour story.
+  /// Legacy pair API retained for scene-adjacent accents only;
+  /// browsing cards no longer paint gradients (phase 10).
   static const List<(Color, Color)> tileGradients = [
-    (aurora, teal),
-    (violet, Color(0xFF3D348B)),
-    (coral, amber),
-    (sky, Color(0xFF1D6FA5)),
-    (rose, violet),
-    (gold, amber),
+    (primaryBlue, linkBlue),
+    (night, nightTeal),
+    (primaryBlue, linkBlue),
+    (nightTeal, night),
+    (primaryBlue, linkBlue),
+    (night, nightTeal),
   ];
 
   static (Color, Color) tileGradient(int index) =>
       tileGradients[index.abs() % tileGradients.length];
 
-  /// Organic corner language: three huge corners, one tight — cards
-  /// feel grown, not machined. [flip] mirrors for alternating rows.
+  /// Refero corner language: one calm 28px radius for cards and
+  /// media. Kept under the old name so call sites stay stable;
+  /// [big]/[flip] are accepted and ignored.
   static BorderRadius organicRadius({double big = 38, bool flip = false}) {
-    return BorderRadius.only(
-      topRight: Radius.circular(big),
-      topLeft: Radius.circular(flip ? 14 : big),
-      bottomRight: Radius.circular(flip ? big : 14),
-      bottomLeft: Radius.circular(big),
-    );
+    return BorderRadius.circular(cardRadius);
   }
 }
 
@@ -133,45 +141,27 @@ class _BrandMarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final half = size.width / 2;
-    // Orbit ring with a satellite dot: the mark now reads as a small
-    // glowing system, matching the redesigned app icon.
+    // Flat gallery mark: pale band disc, one blue orbit ring and
+    // star, a single small gold heart of light at the centre.
+    canvas.drawCircle(center, half * 0.98, Paint()..color = Brand.band);
     canvas.drawCircle(
       center,
       half * 0.94,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1, size.width * 0.022)
-        ..color = Brand.aurora.withAlpha(150),
+        ..color = Brand.primaryBlue.withAlpha(90),
     );
-    canvas.drawCircle(
-      Offset(center.dx + half * 0.66, center.dy - half * 0.66),
-      half * 0.09,
-      Paint()..color = Brand.coral,
-    );
-    final starRect = Rect.fromCircle(center: center, radius: half * 0.78);
     canvas.drawPath(
       eightPointStarPath(center, half * 0.72),
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Brand.goldLight, Brand.gold, Brand.coral],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ).createShader(starRect),
+      Paint()..color = Brand.primaryBlue,
     );
-    canvas.drawCircle(center, half * 0.42, Paint()..color = Brand.ink);
-    canvas.drawCircle(
-      center,
-      half * 0.42,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1, size.width * 0.02)
-        ..color = Brand.goldLight,
-    );
+    canvas.drawCircle(center, half * 0.42, Paint()..color = Brand.gallery);
     canvas.drawPath(
       eightPointStarPath(center, half * 0.24),
-      Paint()..color = Brand.gold,
+      Paint()..color = Brand.linkBlue,
     );
-    canvas.drawCircle(center, half * 0.09, Paint()..color = Brand.cream);
+    canvas.drawCircle(center, half * 0.09, Paint()..color = Brand.gold);
   }
 
   @override

@@ -97,11 +97,11 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final ui = widget.content.ui;
     if (_adhkar.isEmpty) {
       return Scaffold(
-        backgroundColor: Brand.nightDeep,
+        backgroundColor: Brand.gallery,
         body: Center(
           child: Text(
             ui.adhkarTitle,
-            style: const TextStyle(color: Brand.cream),
+            style: const TextStyle(color: Brand.textInk),
           ),
         ),
       );
@@ -113,9 +113,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final arcSize =
         (MediaQuery.of(context).size.width * 0.86).clamp(280.0, 360.0);
 
+    // Gallery frame (phase 10): white canvas, night scene as the
+    // central image inside 28px corners, liquid controls over it
+    // in the thumb zone; bottom margin clears the floating nav.
     return Scaffold(
-      backgroundColor: Brand.nightDeep,
-      body: Stack(
+      backgroundColor: Brand.gallery,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Brand.cardRadius),
+          child: Stack(
         fit: StackFit.expand,
         children: [
           AnimatedVisual(
@@ -147,8 +154,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   child: Text(
                     ui.adhkarTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: 40,
                       color: Brand.cream,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       shadows: textShadow,
                     ),
                   ),
@@ -297,6 +305,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             ),
           ),
         ],
+          ),
+        ),
       ),
     );
   }
@@ -337,7 +347,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
 
   Widget _controls(BuildContext context, UiStrings ui) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 118),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       child: GlassSurface(
         radius: 999,
         blur: true,

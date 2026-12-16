@@ -43,14 +43,14 @@ class _FaqScreenState extends State<FaqScreen> {
         .toList(growable: false);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 140),
+      padding: const EdgeInsets.fromLTRB(20, 36, 20, 140),
       children: [
         ModernHeader(title: ui.navFaq, count: '${results.length}'),
-        const SizedBox(height: 22),
+        const SizedBox(height: 28),
         SearchBar(
           controller: _controller,
           hintText: ui.searchHint,
-          leading: const Icon(Icons.search),
+          leading: const Icon(Icons.search, color: Brand.textSecondary),
           trailing: _query.isEmpty
               ? null
               : [
@@ -64,7 +64,7 @@ class _FaqScreenState extends State<FaqScreen> {
                 ],
           onChanged: (value) => setState(() => _query = value),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: GlassChip(
@@ -74,7 +74,7 @@ class _FaqScreenState extends State<FaqScreen> {
             onSelected: (value) => setState(() => _favouritesOnly = value),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 28),
         if (results.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),
@@ -90,14 +90,7 @@ class _FaqScreenState extends State<FaqScreen> {
           for (var i = 0; i < results.length; i++) ...[
             FadeSlideIn(
               index: i,
-              child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                end: i.isEven ? 0 : 30,
-                start: i.isEven ? 30 : 0,
-              ),
               child: ContentCard(
-              accent: Brand.tileGradient(i + 1).$1,
-              flip: i.isOdd,
               title: results[i].title,
               subtitle: results[i].shortAnswer,
               trailingAction: ValueListenableBuilder<int>(
@@ -107,7 +100,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   return IconButton(
                     icon: Icon(
                       favourite ? Icons.star : Icons.star_outline,
-                      color: Brand.goldDark,
+                      color: Brand.linkBlue,
                     ),
                     tooltip:
                         favourite ? ui.removeFavourite : ui.addFavourite,
@@ -131,9 +124,8 @@ class _FaqScreenState extends State<FaqScreen> {
                 );
               },
               ),
-              ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: Brand.itemGap),
           ],
       ],
     );

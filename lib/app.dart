@@ -10,7 +10,6 @@ import 'screens/journeys_screen.dart';
 import 'screens/learn_more_screen.dart';
 import 'services/content_loader.dart';
 import 'services/progress_service.dart';
-import 'theme/appearance.dart';
 import 'theme/brand.dart';
 import 'widgets/glass.dart';
 import 'widgets/mesh_backdrop.dart';
@@ -26,7 +25,6 @@ class DiscoverIslamApp extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: ProgressService.instance.appearanceRevision,
       builder: (context, _, __) {
-        final palette = ProgressService.instance.appearancePalette;
         return MaterialApp(
             title: 'اكتشف الإسلام',
             debugShowCheckedModeBanner: false,
@@ -39,108 +37,149 @@ class DiscoverIslamApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
             ],
-            theme: _buildTheme(Brightness.light, palette),
-            darkTheme: _buildTheme(Brightness.dark, palette),
-            themeMode: ThemeMode.system,
+            theme: _buildTheme(),
+            darkTheme: _buildTheme(),
+            // Phase 10 gallery is always light; appearance dawn→night
+            // changes the framed scenes, not the gallery canvas.
+            themeMode: ThemeMode.light,
             home: const _ContentGate(),
         );
       },
     );
   }
 
-  ThemeData _buildTheme(Brightness brightness, AppearancePalette palette) {
-    // Brand identity matching the app icon: deep teal + warm gold + cream.
-    final scheme = ColorScheme.fromSeed(
-      seedColor: Brand.aurora,
-      brightness: brightness,
-    ).copyWith(
-      secondary: Color.lerp(palette.accent, Brand.tealDark, 0.32),
+  ThemeData _buildTheme() {
+    // Refero gallery (phase 10): white canvas, #f5f5f7 bands, one
+    // saturated blue for conversion, link blue for text actions,
+    // flat 28px cards with no shadow. [palette] (dawn→night) drives
+    // the framed scenes only, so the gallery never darkens.
+    const scheme = ColorScheme.light(
+      primary: Brand.primaryBlue,
+      onPrimary: Colors.white,
+      secondary: Brand.linkBlue,
       onSecondary: Colors.white,
-      secondaryContainer: brightness == Brightness.light
-          ? const Color(0xFFF3E5C3)
-          : const Color(0xFF4A3A17),
-      onSecondaryContainer: brightness == Brightness.light
-          ? const Color(0xFF4A3A17)
-          : Brand.goldLight,
-      tertiary: Brand.violet,
-      primary: brightness == Brightness.light ? Brand.teal : Brand.aurora,
+      secondaryContainer: Brand.band,
+      onSecondaryContainer: Brand.textInk,
+      tertiary: Brand.linkBlue,
+      surface: Brand.gallery,
+      onSurface: Brand.textInk,
+      surfaceContainerHighest: Brand.band,
+      onSurfaceVariant: Brand.textSecondary,
+      outline: Color(0xFFD2D2D7),
+      outlineVariant: Color(0xFFE8E8ED),
     );
-    // Markazi Text reads a little smaller than the system font at the
-    // same point size, so body text is scaled up slightly and heading
-    // sizes sit a touch larger than Material defaults.
     final baseText = ThemeData(colorScheme: scheme, useMaterial3: true)
         .textTheme
-        .apply(fontFamily: BrandFonts.family, fontSizeFactor: 1.08);
+        .apply(
+          fontFamily: BrandFonts.family,
+          bodyColor: Brand.textInk,
+          displayColor: Brand.textInk,
+        );
+    // Editorial scale: hero up to 80/600, headings 40/600, body
+    // 17/400. Markazi reads small, so sizes sit above Material
+    // defaults; no letter-spacing (it would disconnect Arabic).
     TextStyle heading(TextStyle? style, double size) =>
         (style ?? const TextStyle()).copyWith(
           fontFamily: BrandFonts.heading,
           fontSize: size,
-          fontWeight: FontWeight.w700,
-          height: 1.5,
+          fontWeight: FontWeight.w600,
+          height: 1.3,
+          color: Brand.textInk,
         );
     return ThemeData(
       colorScheme: scheme,
       useMaterial3: true,
       fontFamily: BrandFonts.ui,
       textTheme: baseText.copyWith(
-        displayLarge: heading(baseText.displayLarge, 58),
-        displayMedium: heading(baseText.displayMedium, 48),
-        displaySmall: heading(baseText.displaySmall, 40),
-        headlineLarge: heading(baseText.headlineLarge, 38),
-        headlineMedium: heading(baseText.headlineMedium, 34),
+        displayLarge: heading(baseText.displayLarge, 72),
+        displayMedium: heading(baseText.displayMedium, 56),
+        displaySmall: heading(baseText.displaySmall, 44),
+        headlineLarge: heading(baseText.headlineLarge, 40),
+        headlineMedium: heading(baseText.headlineMedium, 36),
         headlineSmall: heading(baseText.headlineSmall, 30),
-        titleLarge: heading(baseText.titleLarge, 27),
+        titleLarge: heading(baseText.titleLarge, 26),
         titleMedium: baseText.titleMedium?.copyWith(
+          fontSize: 20,
           fontWeight: FontWeight.w600,
-          height: 1.5,
+          height: 1.45,
+          color: Brand.textInk,
+        ),
+        bodyLarge: baseText.bodyLarge?.copyWith(
+          fontSize: 19,
+          fontWeight: FontWeight.w400,
+          height: 1.65,
+          color: Brand.textInk,
+        ),
+        bodyMedium: baseText.bodyMedium?.copyWith(
+          fontSize: 17,
+          fontWeight: FontWeight.w400,
+          height: 1.6,
+          color: Brand.textSecondary,
+        ),
+        bodySmall: baseText.bodySmall?.copyWith(
+          fontSize: 15,
+          height: 1.55,
+          color: Brand.textSecondary,
+        ),
+        labelLarge: baseText.labelLarge?.copyWith(
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          color: Brand.textInk,
         ),
       ),
-      scaffoldBackgroundColor:
-          brightness == Brightness.light ? const Color(0xFFFFF8EE) : Brand.ink,
-      appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
+      scaffoldBackgroundColor: Brand.gallery,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Brand.gallery,
+        foregroundColor: Brand.textInk,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
       ),
       cardTheme: CardTheme(
         elevation: 0,
+        color: Brand.gallery,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(36),
-          side: BorderSide(color: palette.accentLight.withAlpha(110)),
+          borderRadius: BorderRadius.circular(Brand.cardRadius),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: Brand.primaryBlue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),
-      // Glass system (phase 6): soft large corners everywhere, frosted
-      // chips/search/sheets; real blur lives in GlassSurface chrome.
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
-          side: BorderSide(color: Brand.goldLight.withAlpha(110)),
+          side: const BorderSide(color: Color(0xFFE8E8ED)),
         ),
-        backgroundColor: brightness == Brightness.light
-            ? Colors.white.withAlpha(120)
-            : Colors.white.withAlpha(24),
-        selectedColor: palette.accent.withAlpha(170),
+        backgroundColor: Brand.band,
+        selectedColor: Brand.primaryBlue,
+        labelStyle: const TextStyle(
+          fontFamily: BrandFonts.ui,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Brand.textInk,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: BrandFonts.ui,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
         showCheckmark: false,
       ),
       searchBarTheme: SearchBarThemeData(
         elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: WidgetStatePropertyAll(
-          brightness == Brightness.light
-              ? Colors.white.withAlpha(150)
-              : Colors.white.withAlpha(26),
-        ),
+        backgroundColor: const WidgetStatePropertyAll(Brand.band),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
-            side: BorderSide(color: Brand.goldLight.withAlpha(120)),
           ),
         ),
         padding: const WidgetStatePropertyAll(
@@ -152,12 +191,16 @@ class DiscoverIslamApp extends StatelessWidget {
         elevation: 0,
       ),
       dialogTheme: DialogTheme(
+        backgroundColor: Brand.gallery,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(Brand.cardRadius),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: Brand.linkBlue,
+          side: const BorderSide(color: Color(0xFFD2D2D7)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -165,13 +208,14 @@ class DiscoverIslamApp extends StatelessWidget {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          foregroundColor: Brand.linkBlue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: palette.accent.withAlpha(90),
+        indicatorColor: Brand.primaryBlue.withAlpha(28),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontFamily: BrandFonts.ui,
@@ -179,8 +223,27 @@ class DiscoverIslamApp extends StatelessWidget {
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? Brand.linkBlue
+                : Brand.textSecondary,
           ),
         ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: Brand.primaryBlue,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Brand.primaryBlue
+              : const Color(0xFFE8E8ED),
+        ),
+      ),
+      sliderTheme: const SliderThemeData(
+        activeTrackColor: Brand.primaryBlue,
+        thumbColor: Brand.primaryBlue,
+        inactiveTrackColor: Color(0xFFE8E8ED),
       ),
     );
   }
@@ -219,11 +282,17 @@ class _ContentGateState extends State<_ContentGate> {
           // once per launch, tap to skip, reduced-motion aware.
           if (!_introDone) {
             return Scaffold(
-              backgroundColor: Brand.nightDeep,
-              body: FloatingQuranIntro(
-                onDone: () {
-                  if (mounted) setState(() => _introDone = true);
-                },
+              backgroundColor: Brand.gallery,
+              body: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(Brand.cardRadius),
+                  child: FloatingQuranIntro(
+                    onDone: () {
+                      if (mounted) setState(() => _introDone = true);
+                    },
+                  ),
+                ),
               ),
             );
           }
@@ -282,17 +351,13 @@ class _AppShellState extends State<_AppShell> {
       LearnMoreScreen(content: content),
     ];
 
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Stack(
         children: [
-          // Ambient backdrop so the glass surfaces have light and
-          // colour to refract: a calm teal-gold wash with soft orbs.
+          // Flat gallery canvas: white over a #f5f5f7 band. Colour
+          // comes from the framed scenes, not the backdrop.
           Positioned.fill(
-            child: _AmbientBackdrop(
-              dark: dark,
-              palette: ProgressService.instance.appearancePalette,
-            ),
+            child: const _AmbientBackdrop(),
           ),
           SafeArea(
             bottom: false,
@@ -368,17 +433,14 @@ class _AppShellState extends State<_AppShell> {
   }
 }
 
-/// Living mesh-gradient ambient (phase 9): aurora, violet, coral
-/// and gold drifting slowly behind every screen so the liquid glass
-/// always has colour to refract. Static under reduced motion.
+/// Flat gallery ambient (phase 10): white / #f5f5f7 bands behind
+/// every browsing screen. The floating glass nav still refracts
+/// the content scrolling beneath it.
 class _AmbientBackdrop extends StatelessWidget {
-  const _AmbientBackdrop({required this.dark, required this.palette});
-
-  final bool dark;
-  final AppearancePalette palette;
+  const _AmbientBackdrop();
 
   @override
   Widget build(BuildContext context) {
-    return MeshBackdrop(dark: dark, intensity: dark ? 0.85 : 0.7);
+    return const MeshBackdrop();
   }
 }

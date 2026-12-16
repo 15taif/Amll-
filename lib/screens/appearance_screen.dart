@@ -11,13 +11,12 @@ import '../widgets/jelly_slider.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
-/// «المظهر» (phase 7): a liquid-glass appearance panel after Marco's
-/// reference videos. One jelly slider slides the scene live from
-/// dawn through sunset to night; softness and warmth sliders tune
-/// the glass and the gold accent with live values; an automatic
-/// mode follows the device clock. Choices persist locally in
-/// ProgressService and drive the theme accents, the ambient shell,
-/// the home header and every animated scene backdrop.
+/// «المظهر» (phase 10 gallery): white canvas, huge near-black
+/// title, live sky preview framed at 28px, blue jelly sliders.
+/// Dawn→night, softness and warmth change the framed scenes and
+/// the liquid glass over them only — the gallery itself stays
+/// white whatever the phase, including automatic mode. Choices
+/// persist locally in ProgressService.
 class AppearanceScreen extends StatelessWidget {
   const AppearanceScreen({super.key, required this.ui});
 
@@ -27,29 +26,15 @@ class AppearanceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = ProgressService.instance;
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     return ValueListenableBuilder<int>(
       valueListenable: progress.appearanceRevision,
       builder: (context, _, __) {
         final palette = progress.appearancePalette;
         return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors:
-                          dark ? palette.ambientDark : palette.ambientLight,
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
+          backgroundColor: Brand.gallery,
+          body: SafeArea(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 128),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 64),
                   children: [
                     Row(
                       children: [
@@ -64,8 +49,9 @@ class AppearanceScreen extends StatelessWidget {
                           text: ui.appearanceTitle,
                           alignment: Alignment.centerRight,
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 40,
+                            fontWeight: FontWeight.w600,
+                            color: Brand.textInk,
                           ),
                         ),
                       ],
@@ -74,8 +60,7 @@ class AppearanceScreen extends StatelessWidget {
                     FadeSlideIn(
                       index: 0,
                       child: GlassSurface(
-                        radius: 42,
-                        blur: true,
+                        radius: Brand.cardRadius,
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,7 +68,7 @@ class AppearanceScreen extends StatelessWidget {
                             // Live sky preview: sun and crescent trade
                             // places as the phase slider moves.
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(34),
+                              borderRadius: BorderRadius.circular(Brand.cardRadius),
                               child: SizedBox(
                                 height: 320,
                                 child: CustomPaint(
@@ -131,7 +116,7 @@ class AppearanceScreen extends StatelessWidget {
                                 value: progress.dayPhase,
                                 semanticLabel: ui.appearancePhase,
                                 valueLabel: palette.phaseLabel,
-                                activeColor: palette.accent,
+                                activeColor: Brand.primaryBlue,
                                 onChanged: progress.setDayPhase,
                               ),
                               ends: (ui.appearanceDawn, ui.appearanceNight),
@@ -145,7 +130,7 @@ class AppearanceScreen extends StatelessWidget {
                               slider: JellySlider(
                                 value: progress.softness,
                                 semanticLabel: ui.appearanceSoftness,
-                                activeColor: palette.accent,
+                                activeColor: Brand.primaryBlue,
                                 onChanged: progress.setSoftness,
                               ),
                             ),
@@ -158,21 +143,16 @@ class AppearanceScreen extends StatelessWidget {
                               slider: JellySlider(
                                 value: progress.warmth,
                                 semanticLabel: ui.appearanceWarmth,
-                                activeColor: palette.accent,
+                                activeColor: Brand.primaryBlue,
                                 onChanged: progress.setWarmth,
                               ),
                               ends: (ui.appearanceCool, ui.appearanceWarm),
                             ),
                             const SizedBox(height: 14),
                             GlassSurface(
-                                radius: 24,
-                                tint: progress.appearanceAuto
-                                    ? palette.accent
-                                    : null,
-                                borderColor: palette.accentLight
-                                    .withAlpha(
-                                  progress.appearanceAuto ? 200 : 90,
-                                ),
+                                radius: Brand.cardRadius,
+                                tint: Brand.band,
+                                borderColor: Brand.band,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 12,
@@ -181,9 +161,7 @@ class AppearanceScreen extends StatelessWidget {
                                   children: [
                                     Icon(
                                       Icons.schedule_outlined,
-                                      color: progress.appearanceAuto
-                                          ? Brand.tealDark
-                                          : theme.colorScheme.onSurface,
+                                      color: Brand.linkBlue,
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -195,8 +173,9 @@ class AppearanceScreen extends StatelessWidget {
                                             ui.appearanceAuto,
                                             style: theme.textTheme.titleMedium
                                                 ?.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                              height: 1.5,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.45,
+                                              color: Brand.textInk,
                                             ),
                                           ),
                                           Text(
@@ -209,8 +188,8 @@ class AppearanceScreen extends StatelessWidget {
                                     ),
                                     Switch.adaptive(
                                       value: progress.appearanceAuto,
-                                      activeColor: Brand.tealDark,
-                                      activeTrackColor: palette.accent,
+                                      activeColor: Colors.white,
+                                      activeTrackColor: Brand.primaryBlue,
                                       onChanged: progress.setAppearanceAuto,
                                     ),
                                   ],
@@ -224,8 +203,10 @@ class AppearanceScreen extends StatelessWidget {
                     FadeSlideIn(
                       index: 1,
                       child: GlassSurface(
-                        radius: 26,
-                        padding: const EdgeInsets.all(18),
+                        radius: Brand.cardRadius,
+                        tint: Brand.band,
+                        borderColor: Brand.band,
+                        padding: const EdgeInsets.all(24),
                         child: Text(
                           ui.appearanceNote,
                           style: theme.textTheme.bodyLarge?.copyWith(
@@ -236,8 +217,6 @@ class AppearanceScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ],
           ),
         );
       },

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Generate the app icon with the Python standard library only (no PIL).
 
-Design (phase 9 identity): a gradient eight-point star (khatam) inside an
-aurora orbit ring with a coral satellite, over a living mesh of ink,
-aurora, violet and coral blobs. No text, no depictions of prophets, readable at small
+Design (phase 10 Refero gallery): flat white canvas, one saturated
+blue (#0071e3) eight-point star (khatam) inside a pale blue orbit
+ring, white centre disc, link-blue inner star and a single small
+gold dot — gold as a touch of light only. No gradient, no text, no
+depictions of prophets, readable at small
 sizes. The PNGs are binary, so they are NOT committed: CI generates them
 into the freshly generated ios/ and android/ folders (see
 scripts/generate_platforms.sh), exactly like the calm audio assets.
@@ -26,18 +28,12 @@ import sys
 import zlib
 from pathlib import Path
 
-# Brand palette: deep teal -> teal gradient, warm gold star.
-TEAL_DARK = (8, 74, 64)       # #084A40
-TEAL = (14, 107, 92)          # #0E6B5C (theme seed colour)
-TEAL_LIGHT = (23, 140, 117)   # #178C75
-GOLD_DARK = (176, 132, 52)    # #B08434
-GOLD = (212, 168, 83)         # #D4A853
-GOLD_LIGHT = (238, 205, 138)  # #EECD8A
-CREAM = (247, 243, 234)       # #F7F3EA
-INK = (4, 16, 30)            # #04101E
-AURORA = (31, 214, 164)      # #1FD6A4
-VIOLET = (124, 108, 240)     # #7C6CF0
-CORAL = (255, 138, 102)      # #FF8A66
+# Refero gallery palette (phase 10).
+GALLERY = (255, 255, 255)     # #FFFFFF
+BAND = (245, 245, 247)        # #F5F5F7
+PRIMARY_BLUE = (0, 113, 227)  # #0071E3
+LINK_BLUE = (0, 102, 204)     # #0066CC
+GOLD = (212, 168, 83)         # #D4A853 (small centre light only)
 
 
 def _lerp(a, b, t):
@@ -71,59 +67,44 @@ def _star_distance(x, y, half_side):
 def _icon_pixel(x, y, pixel, foreground_only=False):
     """Colour at normalised coords x, y in [-1, 1]. Returns RGBA."""
     if foreground_only:
-        # Adaptive-icon foreground: transparent background, star inside the
-        # central safe zone (about 66% of the canvas).
+        # Adaptive-icon foreground: transparent background, blue star
+        # inside the central safe zone (about 66% of the canvas).
         rgba = (0, 0, 0, 0)
         star = _coverage(_star_distance(x, y, 0.40), pixel)
         if star > 0:
-            gold = _lerp(GOLD_DARK, GOLD_LIGHT, (x - y + 2) / 4)
-            rgba = (*gold, round(255 * star))
+            rgba = (*PRIMARY_BLUE, round(255 * star))
         centre = _coverage(math.hypot(x, y) - 0.20, pixel)
         if centre > 0:
-            base = _blend(rgba[:3], TEAL_DARK, centre * (rgba[3] / 255))
+            base = _blend(rgba[:3], GALLERY, centre * (rgba[3] / 255))
             rgba = (*base, max(rgba[3], round(255 * centre)))
-        dot = _coverage(math.hypot(x, y) - 0.075, pixel)
+        inner = _coverage(_star_distance(x, y, 0.11), pixel)
+        if inner > 0:
+            rgba = (*_blend(rgba[:3], LINK_BLUE, inner), 255)
+        dot = _coverage(math.hypot(x, y) - 0.045, pixel)
         if dot > 0:
-            rgba = (*_blend(rgba[:3], GOLD_LIGHT, dot), 255)
+            rgba = (*_blend(rgba[:3], GOLD, dot), 255)
         return rgba
 
-    # Living mesh: ink base with aurora/violet/coral/gold blobs.
-    t = max(0.0, min(1.0, (x - y + 2) / 4))
-    colour = _lerp(INK, (10, 27, 51), t)
-    for (bx, by, br, bc, ba) in (
-        (0.85, 0.85, 0.95, AURORA, 0.55),
-        (-0.9, 0.55, 0.9, VIOLET, 0.5),
-        (0.95, -0.85, 0.8, CORAL, 0.42),
-        (-0.75, -0.95, 0.85, GOLD, 0.34),
-    ):
-        d = math.hypot(x - bx, y - by) / br
-        glow = max(0.0, 1.0 - d) ** 2
-        colour = _blend(colour, bc, glow * ba)
+    # Flat white gallery with a pale #f5f5f7 disc behind the mark.
+    colour = GALLERY
+    disc_bg = _coverage(math.hypot(x, y) - 0.92, pixel)
+    colour = _blend(colour, BAND, disc_bg)
 
-    # Aurora orbit ring + coral satellite around the star.
+    # Pale blue orbit ring around the star.
     ring_d = abs(math.hypot(x, y) - 0.86)
-    colour = _blend(colour, AURORA, _coverage(ring_d - 0.018, pixel) * 0.85)
-    sat = _coverage(math.hypot(x - 0.61, y - 0.61) - 0.085, pixel)
-    colour = _blend(colour, CORAL, sat)
+    colour = _blend(colour, PRIMARY_BLUE, _coverage(ring_d - 0.016, pixel) * 0.35)
 
-    # Main gold eight-point star with a soft darker outline.
-    outline = _coverage(_star_distance(x, y, 0.555), pixel)
-    colour = _blend(colour, GOLD_DARK, outline)
+    # Main flat blue eight-point star.
     star = _coverage(_star_distance(x, y, 0.52), pixel)
-    gold = _lerp(GOLD_DARK, GOLD_LIGHT, t)
-    colour = _blend(colour, gold, star)
+    colour = _blend(colour, PRIMARY_BLUE, star)
 
-    # Deep-teal centre disc with a thin gold ring.
-    ring = _coverage(math.hypot(x, y) - 0.26, pixel)
-    colour = _blend(colour, GOLD_LIGHT, ring)
+    # White centre disc, link-blue inner star, small gold dot.
     disc = _coverage(math.hypot(x, y) - 0.24, pixel)
-    colour = _blend(colour, _lerp(INK, TEAL_DARK, t), disc)
-
-    # Small gold star + centre dot inside the disc.
+    colour = _blend(colour, GALLERY, disc)
     inner = _coverage(_star_distance(x, y, 0.13), pixel)
-    colour = _blend(colour, gold, inner)
+    colour = _blend(colour, LINK_BLUE, inner)
     dot = _coverage(math.hypot(x, y) - 0.055, pixel)
-    colour = _blend(colour, CREAM, dot)
+    colour = _blend(colour, GOLD, dot)
     return (*colour, 255)
 
 
@@ -252,7 +233,7 @@ def write_android_icons(root):
     (values / "ic_launcher_colors.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<resources>\n"
-        '    <color name="ic_launcher_background">#0B5A4C</color>\n'
+        '    <color name="ic_launcher_background">#FFFFFF</color>\n'
         "</resources>\n",
         encoding="utf-8",
     )

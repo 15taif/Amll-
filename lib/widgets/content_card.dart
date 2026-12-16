@@ -4,9 +4,9 @@ import '../theme/brand.dart';
 import 'glass.dart';
 import 'stretchy_title.dart';
 
-/// Modern content card (phase 9): organic corners, a saturated
-/// accent blob behind the icon, huge title, and a floating arrow
-/// orb in the thumb corner instead of a plain chevron row.
+/// Gallery content card (phase 10): flat white, 28px corners, no
+/// shadow or gradient; quiet band icon disc in link blue and a
+/// text-blue arrow in the thumb corner.
 class ContentCard extends StatelessWidget {
   const ContentCard({
     super.key,
@@ -36,10 +36,9 @@ class ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     final progress = this.progress;
     final trailingAction = this.trailingAction;
-    final accent = this.accent ?? Brand.aurora;
+    final accent = Brand.linkBlue;
     final reducedMotion = MediaQuery.of(context).disableAnimations;
     void open() {
       if (reducedMotion) {
@@ -53,11 +52,9 @@ class ContentCard extends StatelessWidget {
       onTap: open,
       semanticLabel: title,
       child: GlassSurface(
-        radius: 36,
-        tint: accent,
-        borderColor: accent.withAlpha(dark ? 110 : 90),
+        radius: Brand.cardRadius,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -67,23 +64,11 @@ class ContentCard extends StatelessWidget {
                   Container(
                     width: 54,
                     height: 54,
-                    decoration: BoxDecoration(
-                      borderRadius: Brand.organicRadius(big: 24, flip: flip),
-                      gradient: LinearGradient(
-                        colors: [accent, Color.lerp(accent, Brand.violet, 0.45)!],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withAlpha(110),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                          spreadRadius: -6,
-                        ),
-                      ],
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Brand.band,
                     ),
-                    child: Icon(icon, size: 25, color: Colors.white),
+                    child: Icon(icon, size: 25, color: accent),
                   ),
                   const Spacer(),
                   if (trailingAction != null) trailingAction,
@@ -94,7 +79,7 @@ class ContentCard extends StatelessWidget {
                 text: title,
                 alignment: Alignment.centerRight,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: 25,
+                  fontSize: 27,
                   fontWeight: FontWeight.w700,
                   height: 1.45,
                 ),
@@ -105,7 +90,7 @@ class ContentCard extends StatelessWidget {
                   subtitle,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     height: 1.7,
-                    color: theme.colorScheme.onSurface.withAlpha(205),
+                    color: Brand.textSecondary,
                   ),
                 ),
               ],
@@ -121,15 +106,14 @@ class ContentCard extends StatelessWidget {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: accent.withAlpha(dark ? 60 : 44),
-                      border: Border.all(color: accent.withAlpha(150)),
+                      color: Brand.band,
                     ),
                     child: Icon(
                       Icons.arrow_back,
                       size: 19,
-                      color: dark ? Brand.cream : Brand.tealDark,
+                      color: Brand.linkBlue,
                     ),
                   ),
                 ],

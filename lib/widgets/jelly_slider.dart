@@ -117,7 +117,7 @@ class _JellySliderState extends State<JellySlider>
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final active = widget.activeColor ?? Brand.gold;
+    final active = widget.activeColor ?? Brand.primaryBlue;
     final fraction = widget.value.clamp(0.0, 1.0);
     final percent = '${(fraction * 100).round()}%';
 
@@ -186,11 +186,7 @@ class _JellySliderState extends State<JellySlider>
                             borderRadius: BorderRadius.circular(999),
                             color: dark
                                 ? Colors.white.withAlpha(30)
-                                : Brand.tealDark.withAlpha(24),
-                            border: Border.all(
-                              color: Colors.white.withAlpha(dark ? 52 : 110),
-                              width: 0.8,
-                            ),
+                                : Brand.band,
                           ),
                         ),
                       ),
@@ -204,19 +200,7 @@ class _JellySliderState extends State<JellySlider>
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            gradient: LinearGradient(
-                              colors: [
-                                active.withAlpha(190),
-                                Brand.goldLight.withAlpha(235),
-                              ],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: active.withAlpha(120),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
+                            color: active,
                           ),
                         ),
                       ),
@@ -230,27 +214,11 @@ class _JellySliderState extends State<JellySlider>
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.white.withAlpha(_dragging ? 235 : 215),
-                                Brand.goldLight.withAlpha(225),
-                                active.withAlpha(215),
-                              ],
-                              begin: Alignment.topRight,
-                              end: Alignment.bottomLeft,
-                            ),
+                            color: Colors.white,
                             border: Border.all(
-                              color: Colors.white.withAlpha(220),
-                              width: 1.1,
+                              color: active.withAlpha(_dragging ? 255 : 160),
+                              width: 1.6,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: active.withAlpha(_dragging ? 150 : 100),
-                                blurRadius: _dragging ? 18 : 12,
-                                spreadRadius: -3,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
                           ),
                           child: Align(
                             alignment: const Alignment(0, -0.55),
@@ -259,7 +227,7 @@ class _JellySliderState extends State<JellySlider>
                               height: 3.5,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
-                                color: Colors.white.withAlpha(190),
+                                color: active.withAlpha(120),
                               ),
                             ),
                           ),

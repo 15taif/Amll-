@@ -4,17 +4,16 @@ import 'package:flutter/material.dart';
 
 import 'brand.dart';
 
-/// Live appearance system (phase 7): a liquid-glass «المظهر» panel
-/// lets Marco slide the scene from dawn through sunset to night, and
-/// tune softness and warmth, with an automatic mode that follows the
-/// device clock. Values are stored locally in ProgressService.
-///
-/// Scope, honestly: the palette drives the app theme accents, the
-/// ambient shell backdrop, the home header and every animated scene
-/// backdrop (lessons, adhkar, detail cards). Content surfaces keep
-/// their glass translucency; softness tunes their blur, corner
-/// radius and shadow spread, warmth shifts the gold accent between
-/// a cool silver-teal and a warm amber.
+/// Live appearance system (phase 7, gallery interaction phase 10):
+/// dawn→sunset→night, softness and warmth drive the framed night
+/// scenes (sky, stars, sun/crescent) and the liquid glass floating
+/// over them (blur, corner boost, shadow). They deliberately do
+/// NOT tint the browsing gallery: white / #f5f5f7, near-black type
+/// and the single blue stay constant at every phase, including
+/// automatic mode, so the default never breaks the light gallery.
+/// Warmth shifts scene light between cool silver-teal and amber;
+/// gold remains a small light inside scenes, never a button colour.
+
 class AppearancePalette {
   const AppearancePalette({
     required this.dayPhase,
@@ -46,7 +45,8 @@ class AppearancePalette {
   final Color accent;
   final Color accentLight;
 
-  /// Ambient shell wash stops for dark and light themes.
+  /// Legacy ambient stops, retained for API stability; the phase-10
+  /// gallery canvas no longer paints them.
   final List<Color> ambientDark;
   final List<Color> ambientLight;
 

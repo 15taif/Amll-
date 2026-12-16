@@ -205,7 +205,7 @@ class _AnimatedVisualState extends State<AnimatedVisual>
 
     if (widget.fill) return scene;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(Brand.cardRadius),
       child: SizedBox(height: widget.height, width: double.infinity, child: scene),
     );
   }

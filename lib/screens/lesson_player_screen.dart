@@ -261,9 +261,16 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
     final scene = _scene;
 
+    // Gallery frame (phase 10): white canvas around the 28px
+    // night scene; liquid-glass controls float over the scene in
+    // the thumb zone, gold only as light inside the scene.
     return Scaffold(
-      backgroundColor: Brand.nightDeep,
-      body: GestureDetector(
+      backgroundColor: Brand.gallery,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Brand.cardRadius),
+          child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: _tapAdvance,
         child: Stack(
@@ -400,6 +407,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 },
               ),
           ],
+        ),
+          ),
         ),
       ),
     );
