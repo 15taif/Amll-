@@ -37,7 +37,7 @@ class _FaqScreenState extends State<FaqScreen> {
         .where((question) => question.matches(normalized))
         .where(
           (question) =>
-              !_favouritesOnly || progress.isFavourite(results[i].id),
+              !_favouritesOnly || progress.isFavourite(question.id),
         )
         .toList(growable: false);
 
