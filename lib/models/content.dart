@@ -168,6 +168,28 @@ class UiStrings {
       favouriteLabel: pick('favouriteLabel', 'المفضلة'),
       addFavourite: pick('addFavourite', 'أضف إلى المفضلة'),
       removeFavourite: pick('removeFavourite', 'أزل من المفضلة'),
+      appearanceTitle: pick('appearanceTitle', 'المظهر'),
+      appearanceSubtitle: pick(
+        'appearanceSubtitle',
+        'فجر وغروب وليل، بنعومة ودفء على ذوقك',
+      ),
+      appearancePhase: pick('appearancePhase', 'وقت المشهد'),
+      appearanceDawn: pick('appearanceDawn', 'فجر'),
+      appearanceNight: pick('appearanceNight', 'ليل'),
+      appearanceSoftness: pick('appearanceSoftness', 'النعومة'),
+      appearanceWarmth: pick('appearanceWarmth', 'الدفء'),
+      appearanceCool: pick('appearanceCool', 'بارد'),
+      appearanceWarm: pick('appearanceWarm', 'دافئ'),
+      appearanceAuto: pick('appearanceAuto', 'تلقائي حسب وقت الجهاز'),
+      appearanceAutoNote: pick(
+        'appearanceAutoNote',
+        'يتبع المشهد وقت جهازك من الفجر إلى الليل',
+      ),
+      appearanceNote: pick(
+        'appearanceNote',
+        'يؤثر المظهر في ألوان التطبيق وخلفيات المشاهد والزجاج، ويُحفظ على جهازك فقط.',
+      ),
+      backLabel: pick('backLabel', 'رجوع'),
     );
   }
 
