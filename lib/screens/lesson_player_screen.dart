@@ -615,7 +615,7 @@ class _SceneView extends StatelessWidget {
         ),
         if (scene.interaction != null && textDone) ...[
           const SizedBox(height: 24),
-          _FadeSlideIn(
+          FadeSlideIn(
             child: _InteractionView(
               key: ValueKey<String>('interaction-${scene.id}'),
               interaction: scene.interaction!,
