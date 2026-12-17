@@ -32,8 +32,8 @@ class KineticText extends StatefulWidget {
   final Duration wordInterval;
   final VoidCallback? onCompleted;
 
-  /// Reports reveal progress in [0, 1] as words appear, so the glowing
-  /// bead arc can fill in step with the words.
+  /// Reports reveal progress in [0, 1] as words appear, so the fine
+  /// thread of light can advance in step with the words.
   final ValueChanged<double>? onProgress;
 
   /// Colour of the glowing current word; defaults to brand gold-dark.

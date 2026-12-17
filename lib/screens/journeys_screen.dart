@@ -77,6 +77,8 @@ class JourneysScreen extends StatelessWidget {
                       : journey.scenes.first.visual,
                   backdrop: journeyBackdrop(journey.id),
                   fill: true,
+                  showLightThread: true,
+                  threadProgress: _progress(journey),
                 ),
               ),
             ),

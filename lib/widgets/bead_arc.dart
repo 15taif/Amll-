@@ -4,17 +4,19 @@ import 'package:flutter/material.dart';
 
 import '../theme/brand.dart';
 
-/// Glowing misbaha bead arc that fills bead by bead as the lesson words
-/// appear and scenes advance — pearl beads on darkness, one amber bead,
-/// one teal bead, and a larger pulsing "current" bead with a soft halo.
+/// Glowing misbaha bead arc for the adhkar section only — the actual
+/// prayer beads, filling bead by bead with every tap. Journeys and
+/// stories use the fine LightThread instead (Marco's request).
+/// Pearl beads on darkness, one amber bead, one teal bead, and a
+/// larger pulsing "current" bead with a soft halo.
 ///
 /// Phase 5: the fill is continuous, not stepped — each bead lights,
 /// grows and gains its halo in proportion to the fractional progress,
 /// so the light flows around the arc; on completion a soft ripple
 /// ring breathes out from the arc (the misbaha round-complete moment).
 ///
-/// [progress] is the overall lesson progress in [0, 1]. The centre is
-/// left empty for the circular scene counter placed over it by the caller.
+/// [progress] is the dhikr round progress in [0, 1]. The centre is
+/// left empty for the circular counter placed over it by the caller.
 class BeadArc extends StatefulWidget {
   const BeadArc({
     super.key,

@@ -36,6 +36,7 @@ class LearnMoreScreen extends StatelessWidget {
                     variant: 'star',
                     backdrop: 'sky',
                     fill: true,
+                    showLightThread: true,
                   ),
                 ),
               ),

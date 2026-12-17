@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/brand.dart';
+import 'light_thread.dart';
 
 /// Short, calm, code-drawn opening/completion moments (phase 4),
 /// inspired by luminous night videos Marco approved — patterns only,
@@ -143,6 +144,13 @@ class _FloatingQuranIntroState extends State<FloatingQuranIntro>
                       ),
                     ),
                   ),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, 0.72),
+                    child: SizedBox(
+                      width: 240,
+                      child: LightThread(progress: p, animate: false),
+                    ),
                   ),
                   Align(
                     alignment: const Alignment(0, 0.88),
@@ -548,6 +556,13 @@ class _JourneyCompletionBurstState extends State<JourneyCompletionBurst>
                           ],
                         ),
                       ),
+                    ),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, 0.60),
+                    child: SizedBox(
+                      width: 240,
+                      child: LightThread(progress: p, animate: false),
                     ),
                   ),
                   Align(

@@ -7,7 +7,7 @@ import '../services/progress_service.dart';
 import '../services/sound_service.dart';
 import '../theme/brand.dart';
 import '../widgets/animated_visual.dart';
-import '../widgets/bead_arc.dart';
+import '../widgets/light_thread.dart';
 import '../widgets/glass.dart';
 import '../widgets/gold_button.dart';
 import '../widgets/kinetic_text.dart';
@@ -18,9 +18,9 @@ import '../widgets/stretchy_title.dart';
 /// Animated lesson player as a calm, dark, luminous video experience,
 /// in the spirit of the reference Marco sent: a night nature backdrop
 /// (sea, starry sky, oasis or underwater light, per journey) drawn in
-/// code, large elegant words appearing one by one at the top, a glowing
-/// pearl bead arc filling bead by bead with the words and scenes, a
-/// simple circular counter in the middle, and small information at the
+/// code, large elegant words appearing one by one at the top, a fine
+/// thread of light advancing under the words with the scenes, and small
+/// information at the
 /// bottom. Few elements, soft light on darkness. Scenes stay dark in
 /// both app themes, like a video.
 ///
@@ -71,7 +71,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   LessonScene get _scene => _scenes[_index];
 
   /// Overall lesson progress: finished scenes plus the words revealed in
-  /// the current scene, driving the glowing bead arc.
+  /// the current scene, driving the thread of light.
   double get _lessonProgress {
     if (_scenes.isEmpty) return 0;
     return ((_index + _wordProgress) / _scenes.length).clamp(0, 1);
@@ -385,8 +385,6 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                         textDone: _textDone,
                         kineticKey: _kineticKey,
                         lessonProgress: _lessonProgress,
-                        sceneNumber: _index + 1,
-                        sceneTotal: _scenes.length,
                         onWordProgress: _onWordProgress,
                         onTextCompleted: _onTextCompleted,
                         onInteractionCompleted: _onInteractionCompleted,
@@ -545,8 +543,6 @@ class _SceneView extends StatelessWidget {
     required this.textDone,
     required this.kineticKey,
     required this.lessonProgress,
-    required this.sceneNumber,
-    required this.sceneTotal,
     required this.onWordProgress,
     required this.onTextCompleted,
     required this.onInteractionCompleted,
@@ -558,8 +554,6 @@ class _SceneView extends StatelessWidget {
   final bool textDone;
   final GlobalKey<KineticTextState> kineticKey;
   final double lessonProgress;
-  final int sceneNumber;
-  final int sceneTotal;
   final ValueChanged<double> onWordProgress;
   final VoidCallback onTextCompleted;
   final VoidCallback onInteractionCompleted;
@@ -624,13 +618,12 @@ class _SceneView extends StatelessWidget {
           const SizedBox(height: 20),
           FadeSlideIn(child: _VerseLine(verse: scene.verse!, ui: ui)),
         ],
-        const SizedBox(height: 26),
-        // Glowing bead arc with the simple circular counter in its middle.
-        _BeadCounter(
-          progress: lessonProgress,
-          animate: animateText,
-          sceneNumber: sceneNumber,
-          sceneTotal: sceneTotal,
+        const SizedBox(height: 18),
+        // A fine thread of light advancing with the words and scenes —
+        // no bead cord in stories (Marco's request).
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: LightThread(progress: lessonProgress, animate: animateText),
         ),
         if (scene.interaction != null && textDone) ...[
           const SizedBox(height: 24),
@@ -711,89 +704,6 @@ class _VerseLine extends StatelessWidget {
     );
   }
 }
-
-/// Bead arc plus the simple circular counter at its centre.
-class _BeadCounter extends StatelessWidget {
-  const _BeadCounter({
-    required this.progress,
-    required this.animate,
-    required this.sceneNumber,
-    required this.sceneTotal,
-  });
-
-  final double progress;
-  final bool animate;
-  final int sceneNumber;
-  final int sceneTotal;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final size = (MediaQuery.of(context).size.width * 0.62).clamp(200.0, 260.0);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          BeadArc(progress: progress, animate: animate, size: size),
-          // Circular counter: thin glowing ring, scene number inside.
-          SizedBox(
-            width: size * 0.46,
-            height: size * 0.46,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                GlassSurface(
-                  radius: size * 0.23,
-                  blur: true,
-                  tone: GlassTone.dark,
-                  child: SizedBox(
-                      width: size * 0.46, height: size * 0.46),
-                ),
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(end: progress.clamp(0, 1)),
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => CircularProgressIndicator(
-                    value: value,
-                    strokeWidth: 2.4,
-                    color: Brand.goldLight.withAlpha(230),
-                    backgroundColor: Brand.cream.withAlpha(36),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$sceneNumber',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontFamily: BrandFonts.ui,
-                        color: Brand.cream,
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                        shadows: const [
-                          Shadow(color: Color(0xB3000000), blurRadius: 10),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '/ $sceneTotal',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Brand.cream.withAlpha(170),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 
 class _InteractionView extends StatelessWidget {
   const _InteractionView({
@@ -1124,33 +1034,13 @@ class _CounterViewState extends State<_CounterView> {
           ),
         ),
         const SizedBox(height: 16),
-        // Miniature pearl beads filling with each tap, echoing the arc.
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < target; i++) ...[
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: i == _count - 1 ? 13 : 10,
-                height: i == _count - 1 ? 13 : 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < _count
-                      ? Brand.pearl
-                      : Brand.cream.withAlpha(50),
-                  boxShadow: i < _count
-                      ? [
-                          BoxShadow(
-                            color: Brand.goldLight.withAlpha(140),
-                            blurRadius: 8,
-                          ),
-                        ]
-                      : null,
-                ),
-              ),
-              if (i < target - 1) const SizedBox(width: 8),
-            ],
-          ],
+        // The same fine thread of light fills with each tap.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 36),
+          child: LightThread(
+            progress: target > 0 ? _count / target : 0,
+            height: 36,
+          ),
         ),
         AnimatedSize(
           duration: const Duration(milliseconds: 350),

@@ -90,6 +90,7 @@ class QuestionDetailScreen extends StatelessWidget {
                     _ => 'sea',
                   },
                   fill: true,
+                  showLightThread: true,
                 ),
               ),
             ),

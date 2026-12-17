@@ -218,7 +218,13 @@ class HomeScreen extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const AnimatedVisual(variant: 'waves', backdrop: 'sea', fill: true),
+            const AnimatedVisual(
+              variant: 'waves',
+              backdrop: 'sea',
+              fill: true,
+              showLightThread: true,
+              threadBottom: 82,
+            ),
             PositionedDirectional(
               start: 20,
               bottom: 20,
@@ -335,6 +341,8 @@ class HomeScreen extends StatelessWidget {
                                 : journey.scenes.first.visual,
                             backdrop: journeyBackdrop(journey.id),
                             fill: true,
+                            showLightThread: true,
+                            threadProgress: _journeyProgress(journey),
                           ),
                         ),
                       ),

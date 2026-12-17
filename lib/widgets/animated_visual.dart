@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
 import '../theme/appearance.dart';
 import '../theme/brand.dart';
+import 'light_thread.dart';
 
 /// Real nature photograph backdrop (phase 12 — Marco: «وخلفيات
 /// طبيعية ليش خلفيات مولدة») with our light animated layers over
@@ -48,6 +49,9 @@ class AnimatedVisual extends StatefulWidget {
     this.height = 220,
     this.fill = false,
     this.animate = true,
+    this.showLightThread = false,
+    this.threadProgress,
+    this.threadBottom = 10,
   });
 
   final String variant;
@@ -61,6 +65,17 @@ class AnimatedVisual extends StatefulWidget {
   /// using the fixed [height] card.
   final bool fill;
   final bool animate;
+
+  /// Overlay the fine thread of light along the bottom of the scene
+  /// (story previews; never in adhkar, which keeps its real beads).
+  final bool showLightThread;
+
+  /// Lit portion of the thread; when null a single point of light
+  /// travels slowly back and forth as a quiet decorative glow.
+  final double? threadProgress;
+
+  /// Distance of the thread from the scene's bottom edge.
+  final double threadBottom;
 
   @override
   State<AnimatedVisual> createState() => _AnimatedVisualState();
@@ -145,7 +160,10 @@ class _AnimatedVisualState extends State<AnimatedVisual>
               )
             : Offset.zero;
         return RepaintBoundary(
-          child: ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRect(
             child: Transform.translate(
               offset: pan,
             child: Transform.scale(
@@ -252,6 +270,22 @@ class _AnimatedVisualState extends State<AnimatedVisual>
               ),
               ),
             ),
+              ),
+              if (widget.showLightThread)
+                Positioned(
+                  left: 22,
+                  right: 22,
+                  bottom: widget.threadBottom,
+                  child: LightThread(
+                    progress: widget.threadProgress ??
+                        (widget.animate
+                            ? 0.5 + 0.5 * math.sin(phase * math.pi * 2)
+                            : 0.62),
+                    animate: false,
+                    height: 34,
+                  ),
+                ),
+            ],
           ),
         );
       },
