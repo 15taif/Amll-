@@ -4,12 +4,10 @@ import 'package:flutter/services.dart';
 import '../theme/brand.dart';
 import 'glass.dart';
 
-/// Primary action button (phase 11, matte): Marco said the buttons
-/// were far too shiny («الأزرار مره لماعه»), so the metallic sheen,
-/// travelling reflection and liquid rim are gone from buttons. One
-/// flat matte-gold surface, a thin quiet border, dark readable
-/// label, and only the light jelly press motion remains. Class
-/// names kept so call sites stay stable.
+/// Primary action button (phase 12, Apple): one compact flat blue
+/// pill with a white label — no sheen, no reflection, no glow
+/// («الأزرار مره لماعه» still stands); only the light jelly press
+/// motion remains. Class names kept so call sites stay stable.
 
 class MetallicGoldButton extends StatelessWidget {
   const MetallicGoldButton({
@@ -39,7 +37,7 @@ class MetallicGoldButton extends StatelessWidget {
             : null,
         semanticLabel: label,
         pressedScale: 0.97,
-        child: _MatteGoldSurface(
+        child: _FlatBlueSurface(
           radius: 999,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -48,7 +46,7 @@ class MetallicGoldButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: Brand.nightDeep),
+                  Icon(icon, size: 20, color: Colors.white),
                   const SizedBox(width: 9),
                 ],
                 Flexible(
@@ -58,7 +56,7 @@ class MetallicGoldButton extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: BrandFonts.ui,
-                      color: Brand.nightDeep,
+                      color: Colors.white,
                       fontWeight: FontWeight.w700,
                       fontSize: 17,
                       height: 1.4,
@@ -74,7 +72,7 @@ class MetallicGoldButton extends StatelessWidget {
   }
 }
 
-/// Circular matte-gold icon button (lesson play/pause, over scene).
+/// Circular flat-blue icon button (lesson play/pause, over scene).
 class MetallicGoldIconButton extends StatelessWidget {
   const MetallicGoldIconButton({
     super.key,
@@ -102,22 +100,22 @@ class MetallicGoldIconButton extends StatelessWidget {
             },
       semanticLabel: tooltip,
       pressedScale: 0.95,
-      child: _MatteGoldSurface(
+      child: _FlatBlueSurface(
         radius: size / 2,
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, size: iconSize, color: Brand.nightDeep),
+          child: Icon(icon, size: iconSize, color: Colors.white),
         ),
       ),
     );
   }
 }
 
-/// Flat matte gold: solid soft colour, thin border, no gradient,
-/// no sheen, no glow, only a whisper of shadow.
-class _MatteGoldSurface extends StatelessWidget {
-  const _MatteGoldSurface({required this.radius, required this.child});
+/// Flat Apple blue: solid colour, no gradient, no sheen, no glow,
+/// no shadow.
+class _FlatBlueSurface extends StatelessWidget {
+  const _FlatBlueSurface({required this.radius, required this.child});
 
   final double radius;
   final Widget child;
@@ -127,16 +125,7 @@ class _MatteGoldSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        color: Brand.matteGold,
-        border: Border.all(color: Brand.goldLight.withAlpha(90)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(46),
-            blurRadius: 14,
-            spreadRadius: -6,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: Brand.primaryBlue,
       ),
       child: child,
     );

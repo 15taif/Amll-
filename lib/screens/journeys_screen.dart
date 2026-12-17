@@ -11,8 +11,8 @@ import '../widgets/stretchy_title.dart';
 import 'home_screen.dart' show journeyBackdrop;
 import 'lesson_player_screen.dart';
 
-/// Journeys (phase 11): calm dark cards, uniform scene height,
-/// quiet mint metadata, matte-gold progress and play.
+/// Journeys (phase 12, Apple): white poster cards, real-nature
+/// scene framed at 28px, blue metadata/progress/play.
 class JourneysScreen extends StatelessWidget {
   const JourneysScreen({super.key, required this.content});
 
@@ -59,7 +59,7 @@ class JourneysScreen extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
-          color: Brand.band,
+          color: Brand.gallery,
           border: Border.all(color: Brand.hairline),
         ),
         padding: const EdgeInsets.all(16),
@@ -69,7 +69,7 @@ class JourneysScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(Brand.cardRadius),
               child: SizedBox(
-                height: 190,
+                height: 210,
                 width: double.infinity,
                 child: AnimatedVisual(
                   variant: journey.scenes.isEmpty

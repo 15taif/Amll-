@@ -39,9 +39,9 @@ class DiscoverIslamApp extends StatelessWidget {
             ],
             theme: _buildTheme(),
             darkTheme: _buildTheme(),
-            // Phase 11 balanced night identity is always dark;
-            // appearance dawn→night gently tints scenes/background.
-            themeMode: ThemeMode.dark,
+            // Phase 12 Apple gallery is always light; appearance
+            // dawn→night tints the framed scenes and glass only.
+            themeMode: ThemeMode.light,
             home: const _ContentGate(),
         );
       },
@@ -49,14 +49,14 @@ class DiscoverIslamApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme() {
-    // Balanced night (phase 11): deep ink canvas, dark soft-glass
-    // surfaces, matte gold for the one primary action, muted mint
-    // for links/quiet icons, hairline borders, very light shadows.
-    const scheme = ColorScheme.dark(
+    // Apple gallery (phase 12): white canvas, #F5F5F7 bands, one
+    // saturated blue for compact filled actions, link blue for
+    // text links, flat shadowless cards, 28px media frames.
+    const scheme = ColorScheme.light(
       primary: Brand.primaryBlue,
-      onPrimary: Brand.nightDeep,
+      onPrimary: Colors.white,
       secondary: Brand.linkBlue,
-      onSecondary: Brand.nightDeep,
+      onSecondary: Colors.white,
       secondaryContainer: Brand.band,
       onSecondaryContainer: Brand.textInk,
       tertiary: Brand.linkBlue,
@@ -64,7 +64,7 @@ class DiscoverIslamApp extends StatelessWidget {
       onSurface: Brand.textInk,
       surfaceContainerHighest: Brand.band,
       onSurfaceVariant: Brand.textSecondary,
-      outline: Color(0xFF2A3B47),
+      outline: Color(0xFFD2D2D7),
       outlineVariant: Brand.hairline,
     );
     final baseText = ThemeData(colorScheme: scheme, useMaterial3: true)
@@ -74,9 +74,10 @@ class DiscoverIslamApp extends StatelessWidget {
           bodyColor: Brand.textInk,
           displayColor: Brand.textInk,
         );
-    // Balanced scale (phase 11): clear but not giant — hero ~46,
-    // section headings ~32, body 17/400. Markazi reads small, so
-    // sizes sit above Material defaults; no letter-spacing.
+    // Apple editorial scale: hero up to 72/600, section headings
+    // 40/600, body 17/400. Markazi reads small, so sizes sit
+    // above Material defaults; no letter-spacing (it would break
+    // Arabic letter joining) — tightness comes from size/leading.
     TextStyle heading(TextStyle? style, double size) =>
         (style ?? const TextStyle()).copyWith(
           fontFamily: BrandFonts.heading,
@@ -90,12 +91,12 @@ class DiscoverIslamApp extends StatelessWidget {
       useMaterial3: true,
       fontFamily: BrandFonts.ui,
       textTheme: baseText.copyWith(
-        displayLarge: heading(baseText.displayLarge, 52),
-        displayMedium: heading(baseText.displayMedium, 44),
-        displaySmall: heading(baseText.displaySmall, 36),
-        headlineLarge: heading(baseText.headlineLarge, 32),
-        headlineMedium: heading(baseText.headlineMedium, 30),
-        headlineSmall: heading(baseText.headlineSmall, 26),
+        displayLarge: heading(baseText.displayLarge, 72),
+        displayMedium: heading(baseText.displayMedium, 56),
+        displaySmall: heading(baseText.displaySmall, 44),
+        headlineLarge: heading(baseText.headlineLarge, 40),
+        headlineMedium: heading(baseText.headlineMedium, 36),
+        headlineSmall: heading(baseText.headlineSmall, 30),
         titleLarge: heading(baseText.titleLarge, 24),
         titleMedium: baseText.titleMedium?.copyWith(
           fontSize: 20,
@@ -144,9 +145,9 @@ class DiscoverIslamApp extends StatelessWidget {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: Brand.primaryBlue,
-          foregroundColor: Brand.nightDeep,
+          foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -169,7 +170,7 @@ class DiscoverIslamApp extends StatelessWidget {
           fontFamily: BrandFonts.ui,
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: Brand.nightDeep,
+          color: Colors.white,
         ),
         showCheckmark: false,
       ),
@@ -190,7 +191,7 @@ class DiscoverIslamApp extends StatelessWidget {
         elevation: 0,
       ),
       dialogTheme: DialogTheme(
-        backgroundColor: Brand.band,
+        backgroundColor: Brand.gallery,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Brand.cardRadius),
@@ -199,7 +200,7 @@ class DiscoverIslamApp extends StatelessWidget {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Brand.linkBlue,
-          side: const BorderSide(color: Color(0xFF2A3B47)),
+          side: const BorderSide(color: Color(0xFFD2D2D7)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
@@ -223,7 +224,7 @@ class DiscoverIslamApp extends StatelessWidget {
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? Brand.goldLight
+                ? Brand.primaryBlue
                 : Brand.textSecondary,
           ),
         ),
@@ -232,17 +233,17 @@ class DiscoverIslamApp extends StatelessWidget {
         color: Brand.primaryBlue,
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: const WidgetStatePropertyAll(Brand.cream),
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? Brand.primaryBlue
-              : const Color(0xFF2A3B47),
+              : const Color(0xFFD2D2D7),
         ),
       ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: Brand.primaryBlue,
-        thumbColor: Brand.cream,
-        inactiveTrackColor: Color(0xFF2A3B47),
+        thumbColor: Colors.white,
+        inactiveTrackColor: Color(0xFFD2D2D7),
       ),
     );
   }
@@ -350,8 +351,8 @@ class _AppShellState extends State<_AppShell> {
     return Scaffold(
       body: Stack(
         children: [
-          // Calm night canvas: one subtle gradient, gently tinted
-          // by the appearance phase.
+          // Apple white gallery canvas; the liquid-glass nav floats
+          // over it and blurs content scrolling beneath.
           Positioned.fill(
             child: const _AmbientBackdrop(),
           ),
@@ -429,8 +430,8 @@ class _AppShellState extends State<_AppShell> {
   }
 }
 
-/// Calm night ambient (phase 11) behind every browsing screen.
-/// The floating glass nav still blurs content scrolling beneath.
+/// Apple gallery backdrop (phase 12) behind browsing screens.
+/// The floating liquid-glass nav blurs content scrolling beneath.
 class _AmbientBackdrop extends StatelessWidget {
   const _AmbientBackdrop();
 

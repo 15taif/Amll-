@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 
 import 'brand.dart';
 
-/// Live appearance system (phase 7, balanced phase 11):
+/// Live appearance system (phase 7, Apple phase 12):
 /// dawn→sunset→night, softness and warmth drive the night scenes
 /// (sky, stars, sun/crescent), the liquid glass floating over them
-/// (blur, corner boost, shadow) and — gently, a whisper only — the
-/// page background gradient. The browsing identity stays calm
-/// night ink with matte gold and muted mint at every phase,
-/// including automatic mode. Warmth shifts scene light between
-/// cool silver-teal and amber.
+/// (blur, corner boost, shadow). The browsing identity stays the
+/// white Apple gallery at every phase, including automatic mode;
+/// dawn→night lives in the framed nature scenes and glass only.
+/// Warmth shifts scene light between cool silver-teal and amber.
 
 class AppearancePalette {
   const AppearancePalette({
@@ -44,8 +43,7 @@ class AppearancePalette {
   final Color accent;
   final Color accentLight;
 
-  /// Ambient stops: the backdrop blends a little of these into the
-  /// night ink (phase 11); scenes use them more fully.
+  /// Ambient stops for scene tinting; the gallery never uses them.
   final List<Color> ambientDark;
   final List<Color> ambientLight;
 

@@ -6,8 +6,14 @@ import '../services/progress_service.dart';
 import '../theme/appearance.dart';
 import '../theme/brand.dart';
 
-/// Dark luminous nature backdrop drawn entirely in code (no image assets),
-/// in the spirit of a calm cinematic dhikr video: a deep night gradient,
+/// Real nature photograph backdrop (phase 12 — Marco: «وخلفيات
+/// طبيعية ليش خلفيات مولدة») with our light animated layers over
+/// it, in the spirit of a calm cinematic dhikr video: slow Ken
+/// Burns camera, twinkling stars, drifting fog and light particles
+/// over the photo, a soft darkening for text. Photos are freely
+/// licensed (Wikimedia Commons, see assets/images/CREDITS.md) and
+/// downloaded in CI by scripts/download_photos.py; if a photo is
+/// missing the fully drawn scene below is the safe fallback:
 /// a soft moon glow, twinkling stars and light particles, drifting cloud
 /// fog, a slowly "breathing" orb of light behind the text, and a layered
 /// natural scene at the bottom that changes per journey:
@@ -147,6 +153,8 @@ class _AnimatedVisualState extends State<AnimatedVisual>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // Drawn fallback scene (visible only if the photo
+                  // asset is missing, since the photo covers it).
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -166,6 +174,52 @@ class _AnimatedVisualState extends State<AnimatedVisual>
                       backdrop: widget.backdrop,
                       animate: widget.animate,
                       palette: palette,
+                    ),
+                  ),
+                  // Real nature photo, Ken Burns via the camera
+                  // transform above plus a slow alignment drift.
+                  // Missing photo -> drawn scene, never a break.
+                  Image.asset(
+                    'assets/images/${widget.backdrop}.jpg',
+                    fit: BoxFit.cover,
+                    alignment: widget.animate
+                        ? Alignment(
+                            0.22 * math.sin(phase * math.pi * 2),
+                            0.12 * math.cos(phase * math.pi * 2),
+                          )
+                        : Alignment.center,
+                    cacheWidth: 1400,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const SizedBox.expand(),
+                    frameBuilder: (context, child, frame, wasSync) =>
+                        wasSync || frame != null
+                            ? child
+                            : const SizedBox.expand(),
+                  ),
+                  // Gentle darkening + dawn/night tint over the
+                  // photo so white words and glass stay readable.
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withAlpha(88),
+                          palette.skyTop.withAlpha(36),
+                          Colors.black.withAlpha(118),
+                        ],
+                        stops: const [0, 0.5, 1],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                  ),
+                  CustomPaint(
+                    painter: _NightScenePainter(
+                      phase: phase,
+                      backdrop: widget.backdrop,
+                      animate: widget.animate,
+                      palette: palette,
+                      overlayOnly: true,
                     ),
                   ),
                   // Small glowing emblem, only on card headers; the lesson
@@ -217,12 +271,17 @@ class _NightScenePainter extends CustomPainter {
     required this.backdrop,
     required this.animate,
     required this.palette,
+    this.overlayOnly = false,
   });
 
   final double phase;
   final String backdrop;
   final bool animate;
   final AppearancePalette palette;
+
+  /// Over a real photo: stars, fog, breathing orb, particles and
+  /// vignette only — no drawn landscape, moon or sun.
+  final bool overlayOnly;
 
   double get _t => animate ? phase : 0.25;
 
@@ -235,10 +294,15 @@ class _NightScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _paintMoonGlow(canvas, size);
+    if (!overlayOnly) _paintMoonGlow(canvas, size);
     _paintStars(canvas, size);
     _paintBreathingOrb(canvas, size);
     _paintCloudFog(canvas, size);
+    if (overlayOnly) {
+      _paintLightParticles(canvas, size);
+      _paintVignette(canvas, size);
+      return;
+    }
     switch (backdrop) {
       case 'sky':
         _paintSkyScene(canvas, size);
@@ -1116,6 +1180,7 @@ class _NightScenePainter extends CustomPainter {
   bool shouldRepaint(_NightScenePainter oldDelegate) {
     return oldDelegate.phase != phase ||
         oldDelegate.backdrop != backdrop ||
+        oldDelegate.overlayOnly != overlayOnly ||
         oldDelegate.animate != animate ||
         oldDelegate.palette.dayPhase != palette.dayPhase ||
         oldDelegate.palette.warmth != palette.warmth ||

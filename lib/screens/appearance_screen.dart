@@ -11,10 +11,10 @@ import '../widgets/jelly_slider.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
-/// «المظهر» (phase 11): calm night canvas, clear title, live sky
-/// preview, matte-gold jelly sliders. Dawn→night, softness and
-/// warmth change the scenes and glass, and tint the page
-/// background gently. Choices persist locally in ProgressService.
+/// «المظهر» (phase 12, Apple): white gallery, live sky preview
+/// framed at 28px, blue jelly sliders. Dawn→night, softness and
+/// warmth change the framed scenes and the liquid glass only —
+/// the gallery stays white. Choices persist in ProgressService.
 class AppearanceScreen extends StatelessWidget {
   const AppearanceScreen({super.key, required this.ui});
 
@@ -47,7 +47,7 @@ class AppearanceScreen extends StatelessWidget {
                           text: ui.appearanceTitle,
                           alignment: Alignment.centerRight,
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: 32,
+                            fontSize: 36,
                             fontWeight: FontWeight.w600,
                             color: Brand.textInk,
                           ),
@@ -68,7 +68,7 @@ class AppearanceScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(Brand.cardRadius),
                               child: SizedBox(
-                                height: 260,
+                                height: 300,
                                 child: CustomPaint(
                                   painter: _SkyPreviewPainter(
                                     palette: palette,

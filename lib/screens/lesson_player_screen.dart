@@ -261,12 +261,15 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
     final scene = _scene;
 
-    // Phase 11: immersive full-bleed night scene; matte glass
-    // controls float over it in the thumb zone.
+    // Phase 12: real-nature scene framed at 28px on the white
+    // gallery; liquid-glass controls float over it in the thumb
+    // zone.
     return Scaffold(
       backgroundColor: Brand.gallery,
-      body: ClipRRect(
-          borderRadius: BorderRadius.zero,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Brand.cardRadius),
           child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: _tapAdvance,
@@ -404,6 +407,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                 },
               ),
           ],
+        ),
         ),
         ),
       ),

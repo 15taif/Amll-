@@ -1,34 +1,27 @@
 import 'package:flutter/material.dart';
 
-import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import 'stretchy_title.dart';
 
-/// Calm night backdrop (phase 11): one very subtle vertical
-/// gradient over deep ink, gently warmed/cooled by the appearance
-/// phase (dawn→night tints the background a little, never a bright
-/// wash). No mesh blobs, no motion. The old class name/API is kept
-/// so call sites stay stable; [dark] and [intensity] are ignored.
+/// Apple gallery backdrop (phase 12): flat white canvas with a
+/// whisper of #F5F5F7 toward the bottom so the floating liquid
+/// glass has something to refract. Appearance dawn→night never
+/// tints the gallery — it lives in the framed scenes and glass.
+/// The old class name/API is kept so call sites stay stable.
 class MeshBackdrop extends StatelessWidget {
-  const MeshBackdrop({super.key, this.dark = true, this.intensity = 1});
+  const MeshBackdrop({super.key, this.dark = false, this.intensity = 1});
 
   final bool dark;
   final double intensity;
 
   @override
   Widget build(BuildContext context) {
-    final palette = ProgressService.instance.appearancePalette;
-    // Blend only a whisper of the phase colour into the ink so the
-    // background breathes with dawn→night without ever brightening.
-    final top = Color.lerp(Brand.gallery, palette.ambientDark.first, 0.38)!;
-    final bottom =
-        Color.lerp(Brand.gallery, palette.ambientDark.last, 0.25)!;
-    return RepaintBoundary(
+    return const RepaintBoundary(
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [top, Brand.gallery, bottom],
-            stops: const [0, 0.55, 1],
+            colors: [Brand.gallery, Brand.gallery, Brand.band],
+            stops: [0, 0.62, 1],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -38,9 +31,9 @@ class MeshBackdrop extends StatelessWidget {
   }
 }
 
-/// Balanced section header (phase 11): clear Markazi title at a
-/// moderate size, quiet mint count, comfortable air. Arabic keeps
-/// natural letter joining — no letter-spacing.
+/// Apple section header (phase 12): big quiet Markazi title,
+/// small blue count, generous air. Arabic keeps natural letter
+/// joining — no letter-spacing.
 class ModernHeader extends StatelessWidget {
   const ModernHeader({
     super.key,
@@ -66,7 +59,7 @@ class ModernHeader extends StatelessWidget {
               text: title,
               alignment: Alignment.centerRight,
               style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 32,
+                fontSize: 40,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
                 color: Brand.textInk,
@@ -80,7 +73,7 @@ class ModernHeader extends StatelessWidget {
                 count!,
                 style: const TextStyle(
                   fontFamily: BrandFonts.ui,
-                  color: Brand.linkBlue,
+                  color: Brand.primaryBlue,
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                   height: 1.4,

@@ -204,8 +204,8 @@ class _JellySliderState extends State<JellySlider>
                           ),
                         ),
                       ),
-                      // Jelly blob thumb: matte cream, thin border,
-                      // stretches with drag velocity (phase 11).
+                      // Jelly blob thumb: matte white, thin border,
+                      // stretches with drag velocity.
                       Positioned(
                         left: physicalCenter - thumbWidth / 2,
                         top: (widget.height - thumbHeight) / 2,

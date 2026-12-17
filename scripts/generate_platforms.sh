@@ -16,6 +16,11 @@ cd "$(dirname "$0")/.."
 # the fonts declared in pubspec.yaml exist when assets are bundled.
 bash scripts/download_fonts.sh
 
+# Real nature backdrop photos (binary, never committed): download
+# before the build so pubspec assets exist. The script warns and
+# continues on failure; the app falls back to drawn scenes.
+python3 scripts/download_photos.py
+
 if [ -d ios ] && [ -d android ]; then
   echo "ios/ and android/ already exist; refreshing the app icon only."
   python3 scripts/generate_icon.py .
@@ -86,7 +91,7 @@ if pbxproj.exists():
 print("iOS deployment target pinned to 13.0.")
 PY
 
-# Designed app icon (gold eight-point star on teal), generated from a text
+# Designed app icon (blue eight-point star on white), generated from a text
 # script because binary assets are not committed; see generate_icon.py.
 python3 scripts/generate_icon.py .
 

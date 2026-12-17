@@ -2,36 +2,38 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Visual identity of «اكتشف الإسلام» (phase 11, balanced modern):
-/// Marco rejected the phase-10 white gallery («سيئ جدا خليه عصري مو
-/// مبالغ فيه») and then asked for matte buttons («الأزرار مره
-/// لماعه»). So: a deep calm night-ink canvas with one very subtle
-/// gradient, dark soft-glass cards, a small refined matte-gold
-/// touch and one muted mint accent. No bright white, no saturated
-/// blue, no vivid mesh blobs, no glossy buttons. Modern through
-/// order and spacing, not exaggeration. Legacy token names are
-/// kept so call sites stay stable; their values are the new system.
+/// Visual identity of «اكتشف الإسلام» (phase 12, Apple gallery +
+/// tuned liquid glass): Marco settled it — «أبل احسن بس اللكود
+/// جلاس مو مضبوط». So the approved identity is the phase-10 Apple
+/// white gallery (white canvas, #F5F5F7 bands, one saturated blue,
+/// 28px flat cards, huge quiet type, night scenes framed as the
+/// central picture), and all the craft goes into the liquid glass
+/// floating over it: strong backdrop blur, a thin bright rim, a
+/// lens indicator that stretches and deforms, jelly press — with
+/// the sheen kept thin and refined, never shiny («الأزرار مره
+/// لماعه» still stands). Legacy token names are kept so call
+/// sites stay stable; their values are the Apple system.
 abstract final class Brand {
-  /// Balanced night tokens (phase 11). Names are legacy aliases:
-  /// [gallery] is the page background, [band] the card surface,
-  /// [primaryBlue] the matte-gold primary action, [linkBlue] the
-  /// muted mint accent for links and quiet icons.
-  static const Color gallery = Color(0xFF0A151D);
-  static const Color band = Color(0xFF15242F);
-  static const Color textInk = Color(0xFFF0EADD);
-  static const Color textSecondary = Color(0xFFA9B8BC);
-  static const Color primaryBlue = Color(0xFFC8A15E);
-  static const Color linkBlue = Color(0xFF93C9B8);
-  static const double cardRadius = 24;
-  static const double sectionGap = 44;
+  /// Apple gallery tokens (phase 12). Names are legacy aliases:
+  /// [gallery] is the white canvas, [band] the #F5F5F7 feature
+  /// band / flat card surface, [primaryBlue] the one saturated
+  /// blue for compact filled actions, [linkBlue] the link blue.
+  static const Color gallery = Color(0xFFFFFFFF);
+  static const Color band = Color(0xFFF5F5F7);
+  static const Color textInk = Color(0xFF1D1D1F);
+  static const Color textSecondary = Color(0xFF6E6E73);
+  static const Color primaryBlue = Color(0xFF0071E3);
+  static const Color linkBlue = Color(0xFF0066CC);
+  static const double cardRadius = 28;
+  static const double sectionGap = 56;
   static const double itemGap = 16;
 
   /// Semantic aliases for new code.
   static const Color background = gallery;
   static const Color surface = band;
-  static const Color matteGold = primaryBlue;
-  static const Color mint = linkBlue;
-  static const Color hairline = Color(0xFF263845);
+  static const Color accent = primaryBlue;
+  static const Color accentLight = Color(0xFF4DA3FF);
+  static const Color hairline = Color(0xFFE8E8ED);
 
   static const Color tealDark = Color(0xFF084A40);
   static const Color teal = Color(0xFF0E6B5C);
@@ -39,7 +41,7 @@ abstract final class Brand {
   static const Color goldDark = Color(0xFF9A7A42);
   static const Color gold = Color(0xFFC8A15E);
   static const Color goldLight = Color(0xFFE3C98F);
-  static const Color cream = Color(0xFFF7F3EA);
+  static const Color cream = Color(0xFFF5F5F7);
 
   /// Dark luminous night palette for lesson scenes and the home header:
   /// deep navy-teal darkness with pearl and amber light, in the spirit of
@@ -56,8 +58,8 @@ abstract final class Brand {
     end: Alignment.bottomLeft,
   );
 
-  /// Muted scene accents only (phase 11): desaturated so nothing
-  /// shouts over the calm night.
+  /// Muted scene accents only: desaturated so nothing shouts over
+  /// the night scenes framed inside the white gallery.
   static const Color ink = Color(0xFF04101E);
   static const Color aurora = Color(0xFF7FB8A4);
   static const Color violet = Color(0xFF8A93B8);
@@ -66,7 +68,7 @@ abstract final class Brand {
   static const Color rose = Color(0xFFB88A96);
 
   /// Legacy pair API retained for scene-adjacent accents only;
-  /// browsing cards stay matte and near-flat (phase 11).
+  /// browsing cards stay flat white/band with no gradients.
   static const List<(Color, Color)> tileGradients = [
     (primaryBlue, linkBlue),
     (night, nightTeal),
@@ -79,7 +81,7 @@ abstract final class Brand {
   static (Color, Color) tileGradient(int index) =>
       tileGradients[index.abs() % tileGradients.length];
 
-  /// One calm 24px radius for cards and media. Kept under the old
+  /// One Apple 28px radius for cards and media. Kept under the old
   /// name so call sites stay stable; [big]/[flip] are ignored.
   static BorderRadius organicRadius({double big = 38, bool flip = false}) {
     return BorderRadius.circular(cardRadius);
@@ -153,8 +155,9 @@ class _BrandMarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final half = size.width / 2;
-    // Calm night mark: deep disc, faint mint orbit ring, matte
-    // gold star, dark centre with a small mint star and gold dot.
+    // Apple mark: band disc on white, pale orbit ring, flat blue
+    // star, white centre with a small blue star and one tiny gold
+    // dot — the only gold left in the identity.
     canvas.drawCircle(center, half * 0.98, Paint()..color = Brand.band);
     canvas.drawCircle(
       center,
@@ -162,16 +165,16 @@ class _BrandMarkPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1, size.width * 0.022)
-        ..color = Brand.linkBlue.withAlpha(70),
+        ..color = Brand.primaryBlue.withAlpha(46),
     );
     canvas.drawPath(
       eightPointStarPath(center, half * 0.72),
-      Paint()..color = Brand.gold,
+      Paint()..color = Brand.primaryBlue,
     );
     canvas.drawCircle(center, half * 0.42, Paint()..color = Brand.gallery);
     canvas.drawPath(
       eightPointStarPath(center, half * 0.24),
-      Paint()..color = Brand.linkBlue,
+      Paint()..color = Brand.primaryBlue,
     );
     canvas.drawCircle(center, half * 0.09, Paint()..color = Brand.gold);
   }

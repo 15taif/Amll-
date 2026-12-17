@@ -200,9 +200,9 @@ class _LiquidEdgePainter extends CustomPainter {
         Offset.zero,
         Offset(size.width, size.height),
         [
-          Colors.white.withAlpha((170 * intensity).round()),
-          tint.withAlpha((70 * intensity).round()),
-          Colors.white.withAlpha((120 * intensity).round()),
+          Colors.white.withAlpha((84 * intensity).round()),
+          tint.withAlpha((48 * intensity).round()),
+          Colors.white.withAlpha((84 * intensity).round()),
         ],
         const [0, 0.55, 1],
       );
@@ -210,7 +210,7 @@ class _LiquidEdgePainter extends CustomPainter {
     final innerPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
-      ..color = Colors.white.withAlpha((26 * intensity).round());
+      ..color = Colors.white.withAlpha((16 * intensity).round());
     canvas.drawRRect(rrect.deflate(3.5), innerPaint);
   }
 

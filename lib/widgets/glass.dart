@@ -8,16 +8,19 @@ import '../services/progress_service.dart';
 import '../theme/brand.dart';
 import 'liquid_glass.dart';
 
-/// Surface system (phase 11, balanced matte night): dark soft-glass
-/// cards with 24px corners, thin transparent borders and very light
-/// shadows; liquid glass survives only on the floating nav capsule
-/// and controls over scenes, and even there the rim/sheen is kept
-/// to a quiet minimum — Marco found the buttons far too shiny.
-/// Matte gold marks selected/active states, muted mint quiet icons.
+/// Surface system (phase 12, Apple gallery + tuned liquid glass):
+/// browsing surfaces are flat white/#F5F5F7 28px cards with no
+/// shadow; everything that floats — the nav capsule and its lens,
+/// pill/icon buttons and sheets over scenes — is liquid glass:
+/// strong backdrop blur, translucent fill, a thin bright rim from
+/// the shader, jelly deformation under the finger. The sheen is
+/// deliberately thin and refined, never shiny («الأزرار مره
+/// لماعه»). Blue marks selected/active states.
 
 /// Which backdrop a glass surface sits on.
 enum GlassTone {
-  /// Dark soft-glass browsing surface (24px, hairline border).
+  /// Flat Apple browsing surface (28px, hairline border), or light
+  /// liquid glass when floating over the gallery.
   auto,
 
   /// Always over a dark luminous scene (lessons, adhkar, header).
@@ -37,25 +40,40 @@ class _GlassPalette {
   final Color shadow;
   final Color highlight;
 
-  static _GlassPalette of(BuildContext context, GlassTone tone) {
-    final dark =
-        tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
-    if (dark) {
+  static _GlassPalette of(BuildContext context, GlassTone tone,
+      {bool floating = false}) {
+    if (tone == GlassTone.dark) {
+      // Liquid glass over a night scene: mostly clear, a breath of
+      // white from above and deep night from below.
       return _GlassPalette(
         fill: [
-          Colors.white.withAlpha(26),
-          Colors.white.withAlpha(14),
-          Brand.nightDeep.withAlpha(64),
+          Colors.white.withAlpha(38),
+          Colors.white.withAlpha(18),
+          Brand.nightDeep.withAlpha(72),
         ],
-        edge: Colors.white.withAlpha(42),
-        shadow: Colors.black.withAlpha(60),
-        highlight: Colors.white.withAlpha(18),
+        edge: Colors.white.withAlpha(72),
+        shadow: Colors.black.withAlpha(72),
+        highlight: Colors.white.withAlpha(42),
+      );
+    }
+    if (floating) {
+      // Light liquid glass over the white gallery (nav capsule):
+      // translucent white so content blurs through, bright rim.
+      return _GlassPalette(
+        fill: [
+          Colors.white.withAlpha(168),
+          Colors.white.withAlpha(128),
+          Colors.white.withAlpha(104),
+        ],
+        edge: Colors.white.withAlpha(190),
+        shadow: Colors.black.withAlpha(38),
+        highlight: Colors.white.withAlpha(120),
       );
     }
     return const _GlassPalette(
       fill: [Brand.band, Brand.band, Brand.band],
       edge: Brand.hairline,
-      shadow: Color(0x2E000000),
+      shadow: Colors.transparent,
       highlight: Colors.transparent,
     );
   }
@@ -85,7 +103,7 @@ class GlassSurface extends StatelessWidget {
   final bool blur;
   final GlassTone tone;
 
-  /// Optional colour washed through the glass (e.g. gold for verses).
+  /// Optional colour washed through the glass (e.g. blue selected).
   final Color? tint;
   final Color? borderColor;
   final bool shadow;
@@ -96,7 +114,7 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _GlassPalette.of(context, tone);
+    final palette = _GlassPalette.of(context, tone, floating: blur);
     // Softness (phase 7) rounds corners further, deepens blur and
     // spreads the shadow; pill radii stay pills.
     final appearance = ProgressService.instance.appearancePalette;
@@ -169,25 +187,25 @@ class GlassSurface extends StatelessWidget {
           if (padding == null) child else Padding(padding: padding!, child: child),
           // Liquid edge over the content, like real glass: refracting
           // rim and travelling sheen, flaring under the finger.
-          // Matte rule (phase 11): any surviving rim is a whisper.
+          // Tuned rim: present and bright at the edge, thin sheen.
           if (liquid ?? blur)
             Positioned.fill(
               child: LiquidGlassEdge(
                 radius: effectiveRadius,
-                intensity: blur ? 0.28 : 0.15,
+                intensity: blur ? 0.62 : 0.34,
               ),
             ),
         ],
       ),
     );
     if (blur) {
+      // Strong blur is the core of the liquid feel; floating
+      // surfaces only, so iPhone-class GPUs stay smooth.
+      final sigma = appearance.glassBlur + 8;
       panel = ClipRRect(
         borderRadius: borderRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: appearance.glassBlur,
-            sigmaY: appearance.glassBlur,
-          ),
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: panel,
         ),
       );
@@ -301,7 +319,7 @@ class _GlassPressableState extends State<GlassPressable>
   @override
   Widget build(BuildContext context) {
     // pressedScale kept for callers: it sets how deep the squash is.
-    final depth = (1 - widget.pressedScale).clamp(0.01, 0.09).toDouble();
+    final depth = (1 - widget.pressedScale).clamp(0.01, 0.11).toDouble();
     Widget result = AnimatedBuilder(
       animation: _deform,
       builder: (context, child) {
@@ -309,9 +327,9 @@ class _GlassPressableState extends State<GlassPressable>
         // Squash vertically, bulge horizontally (volume kept, like
         // jelly), lean toward the finger, skew a whisper.
         final scaleY = 1 - depth * d;
-        final scaleX = 1 + depth * 0.55 * d;
+        final scaleX = 1 + depth * 0.72 * d;
         final matrix = Matrix4.identity()
-          ..setEntry(0, 1, _pressPoint.dx * 0.035 * d)
+          ..setEntry(0, 1, _pressPoint.dx * 0.045 * d)
           ..scale(scaleX, scaleY);
         return Transform(
           transform: matrix,
@@ -375,12 +393,11 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
+    final dark = tone == GlassTone.dark;
     final foreground = active
-        ? Brand.nightDeep
+        ? Colors.white
         : dark
-            ? Brand.cream
+            ? Colors.white
             : Brand.textInk;
     return GlassPressable(
       onTap: onPressed,
@@ -394,7 +411,7 @@ class GlassIconButton extends StatelessWidget {
         borderColor: active
             ? Brand.primaryBlue
             : dark
-                ? Colors.white.withAlpha(48)
+                ? Colors.white.withAlpha(72)
                 : Brand.hairline,
         child: SizedBox(
           width: size,
@@ -427,12 +444,11 @@ class GlassPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
+    final dark = tone == GlassTone.dark;
     final foreground = active
-        ? Brand.nightDeep
+        ? Colors.white
         : dark
-            ? Brand.cream
+            ? Colors.white
             : Theme.of(context).colorScheme.onSurface;
     final enabled = onPressed != null;
     return Opacity(
@@ -446,7 +462,7 @@ class GlassPillButton extends StatelessWidget {
           blur: blur,
           tone: tone,
           tint: active ? Brand.primaryBlue : null,
-          borderColor: active ? Brand.primaryBlue : Colors.white.withAlpha(48),
+          borderColor: active ? Brand.primaryBlue : Colors.white.withAlpha(72),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -492,12 +508,11 @@ class GlassChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
+    final dark = tone == GlassTone.dark;
     final foreground = selected
-        ? Brand.nightDeep
+        ? Colors.white
         : dark
-            ? Brand.cream
+            ? Colors.white
             : Theme.of(context).colorScheme.onSurface;
     return GlassPressable(
       onTap: () {
@@ -541,7 +556,7 @@ class GlassChip extends StatelessWidget {
   }
 }
 
-/// Glowing glass progress line: translucent track, luminous gold fill.
+/// Glass progress line: translucent track, flat blue fill.
 class GlassProgressBar extends StatelessWidget {
   const GlassProgressBar({
     super.key,
@@ -560,8 +575,7 @@ class GlassProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        tone == GlassTone.dark || Theme.of(context).brightness == Brightness.dark;
+    final dark = tone == GlassTone.dark;
     final reducedMotion = MediaQuery.of(context).disableAnimations;
     return Semantics(
       value: '${(value.clamp(0, 1) * 100).round()}%',
@@ -591,7 +605,7 @@ class GlassProgressBar extends StatelessWidget {
                 widthFactor: animated,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Brand.matteGold,
+                    color: Brand.primaryBlue,
                     borderRadius: BorderRadius.circular(height),
                   ),
                   child: SizedBox(height: height),
@@ -670,7 +684,7 @@ class _GlassNavBarState extends State<GlassNavBar>
       return;
     }
     final simulation = SpringSimulation(
-      const SpringDescription(mass: 1, stiffness: 190, damping: 17),
+      const SpringDescription(mass: 1, stiffness: 170, damping: 14),
       _lens.value,
       target,
       0,
@@ -698,12 +712,12 @@ class _GlassNavBarState extends State<GlassNavBar>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final appearance = ProgressService.instance.appearancePalette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: GlassSurface(
         radius: 999,
         blur: true,
         child: SizedBox(
-          height: 74,
+          height: 76,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final itemWidth = constraints.maxWidth / widget.destinations.length;
@@ -760,7 +774,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                   } else {
                     _lens.animateWith(SpringSimulation(
                       const SpringDescription(
-                          mass: 1, stiffness: 190, damping: 15),
+                          mass: 1, stiffness: 170, damping: 13),
                       _lens.value,
                       target.toDouble(),
                       _dragVelocity.clamp(-6, 6).toDouble(),
@@ -795,15 +809,15 @@ class _GlassNavBarState extends State<GlassNavBar>
                                 ? _dragVelocity.abs()
                                 : _lens.velocity.abs();
                         final stretch =
-                            1 + (speed * 0.16).clamp(0, 0.5).toDouble();
+                            1 + (speed * 0.22).clamp(0, 0.65).toDouble();
                         final squash =
-                            1 - (speed * 0.045).clamp(0, 0.14).toDouble();
+                            1 - (speed * 0.06).clamp(0, 0.18).toDouble();
                         final direction = _dragFraction != null
                             ? _dragVelocity.sign
                             : _lens.velocity.sign;
                         final lensWidth =
                             (itemWidth - inset * 2) * stretch;
-                        final lensHeight = (74 - inset * 2) * squash;
+                        final lensHeight = (76 - inset * 2) * squash;
                         final logicalLeft =
                             clamped * itemWidth + inset -
                                 (lensWidth - (itemWidth - inset * 2)) / 2;
@@ -812,7 +826,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                             : logicalLeft;
                         return Positioned(
                           left: left,
-                          top: inset + (74 - inset * 2 - lensHeight) / 2,
+                          top: inset + (76 - inset * 2 - lensHeight) / 2,
                           width: lensWidth,
                           height: lensHeight,
                           child: Transform(
@@ -823,37 +837,37 @@ class _GlassNavBarState extends State<GlassNavBar>
                                   reducedMotion
                                       ? 0
                                       : direction *
-                                          (speed * 0.02)
-                                              .clamp(0, 0.09)
+                                          (speed * 0.03)
+                                              .clamp(0, 0.12)
                                               .toDouble()),
                             alignment: Alignment.center,
                             child: ClipRRect(
                             borderRadius: BorderRadius.circular(28),
                             child: BackdropFilter(
                               filter: ImageFilter.blur(
-                                sigmaX: 5 + appearance.softness * 5,
-                                sigmaY: 5 + appearance.softness * 5,
+                                sigmaX: 10 + appearance.softness * 8,
+                                sigmaY: 10 + appearance.softness * 8,
                               ),
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(28),
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.white.withAlpha(52),
-                                      Brand.primaryBlue.withAlpha(36),
-                                      Brand.primaryBlue.withAlpha(22),
+                                      Colors.white.withAlpha(118),
+                                      Brand.primaryBlue.withAlpha(30),
+                                      Colors.white.withAlpha(72),
                                     ],
                                     begin: Alignment.topRight,
                                     end: Alignment.bottomLeft,
                                   ),
                                   border: Border.all(
-                                    color: Colors.white.withAlpha(90),
+                                    color: Colors.white.withAlpha(160),
                                     width: 1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Brand.primaryBlue.withAlpha(28),
-                                      blurRadius: 18,
+                                      color: Colors.black.withAlpha(30),
+                                      blurRadius: 16,
                                       spreadRadius: -4,
                                       offset: const Offset(0, 6),
                                     ),
@@ -864,12 +878,12 @@ class _GlassNavBarState extends State<GlassNavBar>
                                     Align(
                                       alignment: const Alignment(0, -0.72),
                                       child: Container(
-                                        width: lensWidth * 0.46,
-                                        height: 3,
+                                        width: lensWidth * 0.38,
+                                        height: 2,
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(999),
-                                          color: Colors.white.withAlpha(70),
+                                          color: Colors.white.withAlpha(96),
                                         ),
                                       ),
                                     ),
@@ -877,7 +891,7 @@ class _GlassNavBarState extends State<GlassNavBar>
                                     const Positioned.fill(
                                       child: LiquidGlassEdge(
                                         radius: 28,
-                                        intensity: 0.35,
+                                        intensity: 0.72,
                                       ),
                                     ),
                                   ],
@@ -937,7 +951,7 @@ class _GlassNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = selected
-        ? Brand.goldLight
+        ? Brand.primaryBlue
         : Brand.textSecondary;
     return Semantics(
       button: true,
@@ -977,7 +991,7 @@ class _GlassNavItem extends StatelessWidget {
                   ),
                 ),
               ),
-              // Phase 11: every tab keeps a clear small label.
+              // Every tab keeps a clear small label under its icon.
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
@@ -1032,7 +1046,7 @@ Future<void> showGlassSheet({
                   width: 44,
                   height: 4.5,
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(70),
+                    color: Colors.white.withAlpha(96),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

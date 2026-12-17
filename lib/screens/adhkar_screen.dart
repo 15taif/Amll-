@@ -113,8 +113,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final arcSize =
         (MediaQuery.of(context).size.width * 0.86).clamp(280.0, 360.0);
 
-    // Phase 11: night scene framed on the calm ink canvas, matte
-    // glass controls in the thumb zone; bottom margin clears nav.
+    // Phase 12: real-nature sea scene framed at 28px on the white
+    // gallery, liquid-glass controls in the thumb zone.
     return Scaffold(
       backgroundColor: Brand.gallery,
       body: Padding(

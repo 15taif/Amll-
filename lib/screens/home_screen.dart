@@ -14,10 +14,12 @@ import 'appearance_screen.dart';
 import 'detail_screen.dart';
 import 'lesson_player_screen.dart';
 
-/// Home (phase 11, balanced modern): calm night canvas, a
-/// medium-height luminous hero scene, clear moderate title, a
-/// continue card, a near-symmetric quiet bento, horizontal journey
-/// carousel and featured questions. Modern through order.
+/// Home (phase 12, Apple gallery, new order at Marco's request):
+/// a large real-nature hero scene first with floating liquid-glass
+/// controls, then the huge title and one blue primary action,
+/// then the continue card, quick liquid capsules, horizontal
+/// journey posters and featured questions — generous white air
+/// between every step, one clear primary action.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -43,15 +45,17 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _topBar(context),
-              const SizedBox(height: 26),
-              _heroCopy(context),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
+              // 1) Big nature scene first, liquid-glass controls on it.
               _heroScene(context),
+              const SizedBox(height: 40),
+              // 2) Huge title + one blue primary action.
+              _heroCopy(context),
             ],
           ),
         ),
-        const SizedBox(height: 36),
-        // Continue card on the night canvas.
+        const SizedBox(height: 44),
+        // 3) Continue where you left off.
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
           child: ValueListenableBuilder<int>(
@@ -59,21 +63,21 @@ class HomeScreen extends StatelessWidget {
             builder: (context, _, __) => _continueCard(context),
           ),
         ),
+        const SizedBox(height: 28),
+        // 4) Quick liquid capsules.
+        _quickCapsules(context),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 36, 20, 0),
-          child: _bento(context),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 42, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 52, 20, 0),
           child: ModernHeader(
             title: ui.shortJourneys,
             count: '${content.journeys.length}',
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
+        // 5) Journeys, horizontal posters.
         _journeyCarousel(context),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 42, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 52, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -81,7 +85,8 @@ class HomeScreen extends StatelessWidget {
                 title: ui.startFromQuestion,
                 count: '${content.questions.length}',
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
+              // 6) Featured questions.
               for (var i = 0; i < featured.length; i++) ...[
                 FadeSlideIn(
                   index: i,
@@ -143,9 +148,9 @@ class HomeScreen extends StatelessWidget {
           alignment: Alignment.centerRight,
           stretch: 1.08,
           style: theme.textTheme.displayLarge?.copyWith(
-            fontSize: 46,
+            fontSize: 64,
             fontWeight: FontWeight.w600,
-            height: 1.22,
+            height: 1.12,
             color: Brand.textInk,
           ),
         ),
@@ -161,7 +166,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           ui.welcomeBody,
-          maxLines: 3,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: Brand.textSecondary,
@@ -202,14 +207,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// Medium-height night hero scene, matte glass controls in the
-  /// thumb zone over it.
+  /// Large real-nature hero scene (28px frame) with liquid-glass
+  /// controls floating in the thumb zone over it.
   Widget _heroScene(BuildContext context) {
     final ui = content.ui;
     return ClipRRect(
       borderRadius: BorderRadius.circular(Brand.cardRadius),
       child: SizedBox(
-        height: 300,
+        height: 384,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -242,62 +247,47 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _bento(BuildContext context) {
+  /// Quick entries as floating liquid-glass capsules over the
+  /// white gallery — adhkar (with today's count), appearance and
+  /// learn-more, in one swipeable row.
+  Widget _quickCapsules(BuildContext context) {
     final ui = content.ui;
-    return SizedBox(
-      height: 216,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 1,
-            child: ValueListenableBuilder<int>(
-              valueListenable: ProgressService.instance.revision,
-              builder: (context, _, __) {
-                final today = ProgressService.instance.dhikrTotalToday;
-                return _HomeTile(
-                  icon: Icons.blur_circular,
-                  title: ui.adhkarTitle,
-                  subtitle: today > 0
-                      ? '${ui.todayCount}: $today'
-                      : ui.adhkarSubtitle,
-                  big: true,
-                  filled: true,
-                  onTap: onOpenAdhkar,
-                );
-              },
+          ValueListenableBuilder<int>(
+            valueListenable: ProgressService.instance.revision,
+            builder: (context, _, __) {
+              final today = ProgressService.instance.dhikrTotalToday;
+              return GlassPillButton(
+                icon: Icons.blur_circular,
+                label: today > 0
+                    ? '${ui.adhkarTitle} • $today'
+                    : ui.adhkarTitle,
+                tone: GlassTone.auto,
+                onPressed: onOpenAdhkar,
+              );
+            },
+          ),
+          const SizedBox(width: 12),
+          GlassPillButton(
+            icon: Icons.wb_twilight_outlined,
+            label: ui.appearanceTitle,
+            tone: GlassTone.auto,
+            onPressed: () => Navigator.of(context).push(
+              SmoothPageRoute<void>(
+                builder: (_) => AppearanceScreen(ui: ui),
+              ),
             ),
           ),
-          const SizedBox(width: Brand.itemGap),
-          Expanded(
-            flex: 1,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _HomeTile(
-                    icon: Icons.wb_twilight_outlined,
-                    title: ui.appearanceTitle,
-                    subtitle: ui.appearanceSubtitle,
-                    onTap: () => Navigator.of(context).push(
-                      SmoothPageRoute<void>(
-                        builder: (_) => AppearanceScreen(ui: ui),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Brand.itemGap),
-                Expanded(
-                  child: _HomeTile(
-                    icon: Icons.explore_outlined,
-                    title: content.learnMore.title,
-                    subtitle: ui.languagesNote,
-                    filled: true,
-                    onTap: onOpenLearnMore,
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(width: 12),
+          GlassPillButton(
+            icon: Icons.explore_outlined,
+            label: content.learnMore.title,
+            tone: GlassTone.auto,
+            onPressed: onOpenLearnMore,
           ),
         ],
       ),
@@ -306,7 +296,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _journeyCarousel(BuildContext context) {
     return SizedBox(
-      height: 300,
+      height: 332,
       child: ValueListenableBuilder<int>(
         valueListenable: ProgressService.instance.revision,
         builder: (context, _, __) => ListView.separated(
@@ -323,10 +313,10 @@ class HomeScreen extends StatelessWidget {
                 onTap: () => _openJourney(context, journey),
                 semanticLabel: journey.title,
                 child: Container(
-                  width: 248,
+                  width: 264,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(Brand.cardRadius),
-                    color: Brand.band,
+                    color: Brand.gallery,
                     border: Border.all(color: Brand.hairline),
                   ),
                   padding: const EdgeInsets.all(16),
@@ -337,7 +327,7 @@ class HomeScreen extends StatelessWidget {
                         borderRadius:
                             BorderRadius.circular(Brand.cardRadius),
                         child: SizedBox(
-                          height: 116,
+                          height: 152,
                           width: double.infinity,
                           child: AnimatedVisual(
                             variant: journey.scenes.isEmpty
@@ -436,10 +426,10 @@ class HomeScreen extends StatelessWidget {
                 height: 50,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Brand.band,
+                  color: Brand.gallery,
                 ),
                 child: const Icon(Icons.play_arrow,
-                    color: Brand.linkBlue, size: 28),
+                    color: Brand.primaryBlue, size: 28),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -530,71 +520,5 @@ String journeyBackdrop(String journeyId) {
     case 'basics':
     default:
       return 'coast';
-  }
-}
-
-class _HomeTile extends StatelessWidget {
-  const _HomeTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.big = false,
-    this.filled = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool big;
-
-  /// Slightly raised fill vs plain surface — both matte dark.
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GlassPressable(
-      onTap: onTap,
-      semanticLabel: title,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Brand.cardRadius),
-          color: Brand.band,
-          border: Border.all(
-            color: filled ? Brand.gold.withAlpha(70) : Brand.hairline,
-          ),
-        ),
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: filled ? Brand.goldLight : Brand.linkBlue, size: big ? 32 : 26),
-            const Spacer(),
-            StretchyTitle(
-              text: title,
-              alignment: Alignment.centerRight,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: big ? 26 : 22,
-                fontWeight: FontWeight.w600,
-                height: 1.35,
-                color: Brand.textInk,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              maxLines: big ? 3 : 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: Brand.textSecondary,
-                height: 1.6,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

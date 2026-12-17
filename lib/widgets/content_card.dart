@@ -4,8 +4,9 @@ import '../theme/brand.dart';
 import 'glass.dart';
 import 'stretchy_title.dart';
 
-/// Content card (phase 11): matte dark soft-glass, 24px corners,
-/// hairline border, quiet mint icon disc and thumb-corner arrow.
+/// Content card (phase 12, Apple): flat band surface, 28px
+/// corners, hairline border, white icon disc with blue glyph and
+/// a blue thumb-corner arrow disc.
 class ContentCard extends StatelessWidget {
   const ContentCard({
     super.key,
@@ -37,7 +38,7 @@ class ContentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final progress = this.progress;
     final trailingAction = this.trailingAction;
-    final accent = Brand.linkBlue;
+    final accent = Brand.primaryBlue;
     final reducedMotion = MediaQuery.of(context).disableAnimations;
     void open() {
       if (reducedMotion) {
@@ -65,7 +66,7 @@ class ContentCard extends StatelessWidget {
                     height: 48,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Brand.band,
+                      color: Brand.gallery,
                     ),
                     child: Icon(icon, size: 25, color: accent),
                   ),
@@ -107,7 +108,7 @@ class ContentCard extends StatelessWidget {
                     height: 40,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Brand.band,
+                      color: Brand.gallery,
                     ),
                     child: Icon(
                       Icons.arrow_back,

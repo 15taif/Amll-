@@ -5,7 +5,7 @@ import '../theme/brand.dart';
 import 'glass.dart';
 
 /// Displays a Qur'anic verse with its surah/ayah reference on a
-/// calm dark panel with a thin matte-gold border.
+/// band panel with a thin blue-tinted border.
 class VerseCard extends StatelessWidget {
   const VerseCard({super.key, required this.verse, required this.sourcesLabel});
 
@@ -17,7 +17,7 @@ class VerseCard extends StatelessWidget {
     final theme = Theme.of(context);
     return GlassSurface(
       radius: Brand.cardRadius,
-      borderColor: Brand.gold.withAlpha(80),
+      borderColor: Brand.primaryBlue.withAlpha(64),
       padding: const EdgeInsets.all(22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

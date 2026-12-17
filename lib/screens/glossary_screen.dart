@@ -7,7 +7,7 @@ import '../widgets/mesh_backdrop.dart';
 import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 
-/// Glossary (phase 11): calm dark tiles, clear term, mint
+/// Glossary (phase 12, Apple): flat band tiles, clear term, blue
 /// transliteration pill, definition unfolding on tap.
 class GlossaryScreen extends StatelessWidget {
   const GlossaryScreen({super.key, required this.content});

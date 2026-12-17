@@ -7,7 +7,7 @@ import '../widgets/animated_visual.dart';
 import '../widgets/mesh_backdrop.dart';
 import '../widgets/motion.dart';
 
-/// Learn more (phase 11): framed night scene, calm dark numbered
+/// Learn more (phase 12, Apple): framed nature scene, flat numbered
 /// steps with mint numerals, quiet note card.
 class LearnMoreScreen extends StatelessWidget {
   const LearnMoreScreen({super.key, required this.content});

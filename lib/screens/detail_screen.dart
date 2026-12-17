@@ -9,8 +9,9 @@ import '../widgets/motion.dart';
 import '../widgets/stretchy_title.dart';
 import '../widgets/verse_card.dart';
 
-/// Question detail (phase 11): clear moderate question on calm
-/// night, framed scene, matte glass back/favourite, answer card.
+/// Question detail (phase 12, Apple): huge quiet question on
+/// white, framed nature scene, liquid-glass back/favourite,
+/// band answer card.
 class QuestionDetailScreen extends StatelessWidget {
   const QuestionDetailScreen({
     super.key,
@@ -68,7 +69,7 @@ class QuestionDetailScreen extends StatelessWidget {
               text: question.title,
               alignment: Alignment.centerRight,
               style: theme.textTheme.displaySmall?.copyWith(
-                fontSize: 34,
+                fontSize: 40,
                 color: Brand.textInk,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
@@ -78,7 +79,7 @@ class QuestionDetailScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(Brand.cardRadius),
               child: SizedBox(
-                height: 280,
+                height: 320,
                 width: double.infinity,
                 child: AnimatedVisual(
                   variant: question.visual,
